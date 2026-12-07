@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline check of the game-pad report decoder and the vendor-path LT/RT derivation (spec §3
+       Device layer). Links only the app's pure decoder/helper files: no Win32, no WPF, no config or
+       log access, and it never opens a HID device. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\UltimateBackBinds\Device\GamepadReport.cs" Link="Linked\GamepadReport.cs" />
+    <Compile Include="..\..\src\UltimateBackBinds\Device\AnalogTriggerButtons.cs" Link="Linked\AnalogTriggerButtons.cs" />
+    <Compile Include="..\..\src\UltimateBackBinds\Core\ControllerButtonMask.cs" Link="Linked\ControllerButtonMask.cs" />
+  </ItemGroup>
+</Project>

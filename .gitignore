@@ -1,0 +1,33 @@
+# Build output
+bin/
+obj/
+dist/
+*.user
+.vs/
+
+# Toolkit local staging
+.tmp/
+
+# Never commit vendor binaries or decompiled vendor code
+*.dll
+*.pdb
+decompiled/
+
+# Kept on the author's machine only, never published (user decision 2026-12-07):
+# agent workflow records and internal notes
+/AGENTS.md
+/CLAUDE.md
+/agents/
+/audit/
+/evidence/
+/memory/
+/skills/
+/supervision/
+/tasks/
+/docs/README.md
+/docs/agentic-workflow.md
+/docs/brief.md
+/docs/implementation-state.md
+/docs/release-readiness.md
+# reverse-engineering helpers (work only with the official software installed)
+/tools/reverse-engineering/

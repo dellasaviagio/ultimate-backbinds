@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline check of mouse mode (spec §3 "Mouse mode", configuration schema MouseMode, §4 Mouse
+       mode validation). Links only the app's pure files: stick decode and freshness, motion rules,
+       the per-profile settings and the mouse-mode controller with a recording output (its input
+       sink, log and clock are injected). No Win32, no WPF, no config or log access, and it never
+       opens a HID device or sends input. It also reads the app's Config.cs as text to confirm the
+       wiring of the settings into load normalization and "Duplicar". -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\UltimateBackBinds\Device\StickPosition.cs" Link="Linked\StickPosition.cs" />
+    <Compile Include="..\..\src\UltimateBackBinds\Device\GamepadReport.cs" Link="Linked\GamepadReport.cs" />
+    <Compile Include="..\..\src\UltimateBackBinds\Core\MouseMotion.cs" Link="Linked\MouseMotion.cs" />
+    <Compile Include="..\..\src\UltimateBackBinds\Core\MouseModeSettings.cs" Link="Linked\MouseModeSettings.cs" />
+    <Compile Include="..\..\src\UltimateBackBinds\Core\MouseModeController.cs" Link="Linked\MouseModeController.cs" />
+  </ItemGroup>
+</Project>

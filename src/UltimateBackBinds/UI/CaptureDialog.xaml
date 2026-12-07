@@ -1,0 +1,28 @@
+<Window x:Class="UltimateBackBinds.UI.CaptureDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:UltimateBackBinds.UI.Localization"
+        Title="{loc:Localize Editor.RecordShortcut}"
+        Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Background="{DynamicResource PanelBg}">
+    <StackPanel Margin="24">
+        <TextBlock Text="{loc:Localize Capture.Prompt}" FontSize="16" TextWrapping="Wrap" Foreground="{DynamicResource TextMain}"/>
+        <Border Margin="0,14" Height="72" CornerRadius="8" Background="{DynamicResource CardBg}"
+                BorderBrush="{DynamicResource Accent}" BorderThickness="2">
+            <TextBlock x:Name="ComboText" Text="…" FontSize="22" FontWeight="SemiBold"
+                       Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock Style="{StaticResource Hint}"
+                   Text="{loc:Localize Capture.ReleaseHint}"/>
+        <TextBlock x:Name="SystemHint" Style="{StaticResource Hint}" Margin="0,4,0,0"
+                   Text="{loc:Localize Capture.SystemHint}"/>
+        <DockPanel Margin="0,18,0,0">
+            <Button x:Name="CancelButton" Content="{loc:Localize Common.Cancel}" DockPanel.Dock="Right" Focusable="False" MinWidth="96" Click="CancelButton_Click"/>
+            <Button x:Name="UseEscButton" Content="{loc:Localize Capture.UseEsc}" DockPanel.Dock="Left" Focusable="False" HorizontalAlignment="Left"
+                    ToolTip="{loc:Localize Capture.UseEscTooltip}" Click="UseEscButton_Click"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

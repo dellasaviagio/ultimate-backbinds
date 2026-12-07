@@ -1,0 +1,610 @@
+<Window x:Class="UltimateBackBinds.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:UltimateBackBinds.UI.Localization"
+        Title="Ultimate BackBinds"
+        Width="1180" Height="720" MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBg}">
+    <Window.Resources>
+        <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <Style x:Key="LinkButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMain}"/>
+        </Style>
+        <Style x:Key="ChipHost" TargetType="ContentControl">
+            <Setter Property="Width" Value="170"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Official 8BitDo software warning (shown on every screen) -->
+        <Border x:Name="WarningBanner" Visibility="Collapsed" Margin="28,16,28,0" Padding="12,8"
+                CornerRadius="6" Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource Warn}" BorderThickness="1">
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Warn}"
+                       Text="{loc:Localize Home.OfficialSoftwareBanner}"/>
+        </Border>
+
+        <!-- ================= Connected: controller rear view + side panel ================= -->
+        <Grid x:Name="MainContent" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Margin="28,18,24,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                        <TextBlock Text="{loc:Localize Common.Profile}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Muted}"/>
+                        <ComboBox x:Name="ProfileCombo" AutomationProperties.Name="{loc:Localize Home.ActiveProfileName}" Width="190" VerticalAlignment="Center"
+                                  DisplayMemberPath="Name" SelectionChanged="ProfileCombo_SelectionChanged"
+                                  PreviewKeyDown="ClosedSelector_PreviewKeyDown"/>
+                        <Button x:Name="ProfilesButton" AutomationProperties.Name="{loc:Localize Home.ManageProfiles}" Style="{StaticResource LinkButton}" Margin="6,0,0,0"
+                                Click="ProfilesButton_Click" ToolTip="{loc:Localize Home.ManageProfilesTooltip}">
+                            <TextBlock Text="&#xE70F;" FontFamily="{StaticResource IconFont}" FontSize="16" VerticalAlignment="Center"/>
+                        </Button>
+                        <Button x:Name="SettingsButton" AutomationProperties.Name="{loc:Localize Common.Settings}" Margin="10,0,0,0" Style="{StaticResource LinkButton}"
+                                Click="SettingsButton_Click" ToolTip="{loc:Localize Home.SettingsTooltip}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE713;" FontFamily="{StaticResource IconFont}" FontSize="16" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Localize Common.Settings}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Text="Ultimate BackBinds" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextMain}"
+                               VerticalAlignment="Top"/>
+                </DockPanel>
+                        <WrapPanel Margin="0,38,0,0" VerticalAlignment="Top">
+                            <Ellipse Width="9" Height="9" Fill="{DynamicResource Ok}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="ConnectionHeadline" Margin="8,0,0,0" Foreground="{DynamicResource TextMain}"/>
+                            <TextBlock x:Name="ModelText" Margin="12,0,0,0" Foreground="{DynamicResource Muted}"/>
+                            <TextBlock x:Name="ActiveProfileText" Margin="12,0,0,0" Foreground="{DynamicResource Muted}"
+                                       MaxWidth="320" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="PausedText" Margin="12,0,0,0" Foreground="{DynamicResource Warn}" Visibility="Collapsed"
+                                       ><Run Text="· "/><Run Text="{loc:Localize Home.ShortcutsPaused}"/></TextBlock>
+                            <TextBlock x:Name="RemapApplyingText" Margin="12,0,0,0" Foreground="{DynamicResource Accent}" Visibility="Collapsed"
+                                       ><Run Text="· "/><Run Text="{loc:Localize Home.ApplyingToController}"/></TextBlock>
+                            <Button x:Name="RemapRetryButton" Style="{StaticResource LinkButton}" Padding="4,0" Margin="8,0,0,0" Visibility="Collapsed"
+                                    AutomationProperties.Name="{loc:Localize Home.RetryController}"
+                                    ToolTip="{loc:Localize Home.RetryControllerTooltip}" Click="RemapRetryButton_Click">
+                                <TextBlock Foreground="{DynamicResource Warn}" TextDecorations="Underline"
+                                           ><Run Text="· "/><Run Text="{loc:Localize Home.RetryController}"/></TextBlock>
+                            </Button>
+                            <!-- Recognised-layout gate failed: "Botão do controle" is off for this session -->
+                            <TextBlock x:Name="RemapUnsupportedText" Margin="12,0,0,0" Foreground="{DynamicResource Warn}" Visibility="Collapsed"
+                                       MaxWidth="640" TextWrapping="Wrap"
+                                       ><Run Text="· "/><Run Text="{loc:Localize Remap.LayoutUnsupported}"/></TextBlock>
+                            <!-- "Modo mouse" active (spec §2): always the last item of the status detail -->
+                            <TextBlock x:Name="MouseModeStatusText" Margin="12,0,0,0" Foreground="{DynamicResource Accent}" Visibility="Collapsed"
+                                       ><Run Text="· "/><Run Text="{loc:Localize Home.MouseModeActive}"/></TextBlock>
+                        </WrapPanel>
+
+
+                <!-- Rear view, as in the official app's "Back" view (mirrored: R4/PR on the left).
+                     Only L4, R4, PL and PR are highlighted and clickable. -->
+                <Viewbox Grid.Row="1" Margin="0,8,0,4" Stretch="Uniform" MaxHeight="620">
+                    <Canvas x:Name="Figure" Width="840" Height="410">
+                        <!-- shoulders: bumpers and triggers (context only) -->
+                        <Rectangle Canvas.Left="232" Canvas.Top="50" Width="100" Height="24" RadiusX="12" RadiusY="12"
+                                   Fill="{DynamicResource BodyDetail}" Stroke="{DynamicResource BodyDetailStroke}" StrokeThickness="1.5"/>
+                        <Rectangle Canvas.Left="508" Canvas.Top="50" Width="100" Height="24" RadiusX="12" RadiusY="12"
+                                   Fill="{DynamicResource BodyDetail}" Stroke="{DynamicResource BodyDetailStroke}" StrokeThickness="1.5"/>
+
+                        <!-- body -->
+                        <Path Fill="{DynamicResource BodyFill}" Stroke="{DynamicResource BodyStroke}" StrokeThickness="2"
+                              Data="M 333,62 L 508,62 C 548,50 608,54 640,90 C 663,120 660,170 660,220 C 662,280 666,350 638,380 C 623,395 596,392 586,372 C 568,340 563,310 538,292 C 518,278 488,278 468,278 L 372,278 C 352,278 322,278 302,292 C 277,310 272,340 254,372 C 244,392 217,395 202,380 C 174,350 178,280 180,220 C 180,170 177,120 200,90 C 232,54 292,50 333,62 Z"/>
+
+                        <Rectangle Canvas.Left="242" Canvas.Top="60" Width="66" Height="48" RadiusX="22" RadiusY="22"
+                                   Fill="{DynamicResource BodyDetail}" Stroke="{DynamicResource BodyDetailStroke}" StrokeThickness="1.5"/>
+                        <Rectangle Canvas.Left="532" Canvas.Top="60" Width="66" Height="48" RadiusX="22" RadiusY="22"
+                                   Fill="{DynamicResource BodyDetail}" Stroke="{DynamicResource BodyDetailStroke}" StrokeThickness="1.5"/>
+                        <TextBlock Canvas.Left="264" Canvas.Top="76" Text="RT" FontSize="11" Foreground="{DynamicResource Muted}"/>
+                        <TextBlock Canvas.Left="557" Canvas.Top="76" Text="LT" FontSize="11" Foreground="{DynamicResource Muted}"/>
+
+                        <!-- profile sliders, label, connection switch (no labels: only 2.4G is supported), charging contacts -->
+                        <Rectangle Canvas.Left="331" Canvas.Top="106" Width="33" Height="13" RadiusX="6.5" RadiusY="6.5"
+                                   Fill="{DynamicResource BodyDetail}" Stroke="{DynamicResource BodyDetailStroke}"/>
+                        <Ellipse Canvas.Left="334" Canvas.Top="108" Width="9" Height="9" Fill="{DynamicResource BodyDetailStroke}"/>
+                        <Rectangle Canvas.Left="476" Canvas.Top="106" Width="33" Height="13" RadiusX="6.5" RadiusY="6.5"
+                                   Fill="{DynamicResource BodyDetail}" Stroke="{DynamicResource BodyDetailStroke}"/>
+                        <Ellipse Canvas.Left="497" Canvas.Top="108" Width="9" Height="9" Fill="{DynamicResource BodyDetailStroke}"/>
+                        <Rectangle Canvas.Left="362" Canvas.Top="140" Width="117" Height="47" RadiusX="3" RadiusY="3"
+                                   Fill="{DynamicResource BodyDetail}" Stroke="{DynamicResource BodyDetailStroke}"/>
+                        <Rectangle Canvas.Left="372" Canvas.Top="152" Width="70" Height="3" Fill="{DynamicResource BodyDetailStroke}"/>
+                        <Rectangle Canvas.Left="372" Canvas.Top="161" Width="92" Height="3" Fill="{DynamicResource BodyDetailStroke}"/>
+                        <Rectangle Canvas.Left="372" Canvas.Top="170" Width="80" Height="3" Fill="{DynamicResource BodyDetailStroke}"/>
+                        <Rectangle Canvas.Left="406" Canvas.Top="209" Width="22" Height="10" RadiusX="5" RadiusY="5"
+                                   Fill="{DynamicResource BodyDetail}" Stroke="{DynamicResource BodyDetailStroke}"/>
+                        <Ellipse Canvas.Left="419" Canvas.Top="210" Width="8" Height="8" Fill="{DynamicResource BodyDetailStroke}"/>
+                        <Ellipse Canvas.Left="399" Canvas.Top="235" Width="7" Height="7" Fill="{DynamicResource Contacts}"/>
+                        <Ellipse Canvas.Left="417" Canvas.Top="235" Width="7" Height="7" Fill="{DynamicResource Contacts}"/>
+                        <Ellipse Canvas.Left="435" Canvas.Top="235" Width="7" Height="7" Fill="{DynamicResource Contacts}"/>
+
+                        <!-- callout lines (under the hotspots) -->
+                        <Polyline x:Name="LineR4" Points="170,38 302,38 325,66" StrokeThickness="1.5"/>
+                        <Polyline x:Name="LineL4" Points="670,38 538,38 515,66" StrokeThickness="1.5"/>
+                        <Polyline x:Name="LinePR" Points="170,222 288,222" StrokeThickness="1.5"/>
+                        <Polyline x:Name="LinePL" Points="670,222 552,222" StrokeThickness="1.5"/>
+
+                        <!-- the four extra buttons -->
+                        <Rectangle x:Name="HotR4" Canvas.Left="310" Canvas.Top="66" Width="34" Height="20" RadiusX="8" RadiusY="8"/>
+                        <Rectangle x:Name="HotL4" Canvas.Left="496" Canvas.Top="66" Width="34" Height="20" RadiusX="8" RadiusY="8"/>
+                        <Path x:Name="HotPR"
+                              Data="M 298,188 L 332,188 C 340,188 341,195 341,202 L 341,216 C 341,224 334,226 328,226 C 316,226 310,234 310,246 C 310,256 300,260 294,252 C 284,236 284,216 286,204 C 288,194 292,188 298,188 Z"/>
+                        <Path x:Name="HotPL"
+                              Data="M 542,188 L 508,188 C 500,188 499,195 499,202 L 499,216 C 499,224 506,226 512,226 C 524,226 530,234 530,246 C 530,256 540,260 546,252 C 556,236 556,216 554,204 C 552,194 548,188 542,188 Z"/>
+                        <TextBlock Canvas.Left="351" Canvas.Top="200" Text="PR" FontSize="10" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
+                        <TextBlock Canvas.Left="473" Canvas.Top="200" Text="PL" FontSize="10" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
+
+                        <!-- minimal chips: button + current action -->
+                        <ContentControl x:Name="ChipR4" Canvas.Left="0" Canvas.Top="10" Style="{StaticResource ChipHost}"/>
+                        <ContentControl x:Name="ChipPR" Canvas.Left="0" Canvas.Top="194" Style="{StaticResource ChipHost}"/>
+                        <ContentControl x:Name="ChipL4" Canvas.Left="670" Canvas.Top="10" Style="{StaticResource ChipHost}"/>
+                        <ContentControl x:Name="ChipPL" Canvas.Left="670" Canvas.Top="194" Style="{StaticResource ChipHost}"/>
+                    </Canvas>
+                </Viewbox>
+
+                <TextBlock x:Name="HomeHint" Grid.Row="2" HorizontalAlignment="Center" Style="{StaticResource Hint}" Margin="0,0,0,12"
+                           TextAlignment="Center" Text="{loc:Localize Home.SelectHint}"/>
+
+                <TextBlock Grid.Row="3" Style="{StaticResource Hint}" VerticalAlignment="Center" TextAlignment="Center"
+                           Text="{loc:Localize Home.FocusHint}"/>
+            </Grid>
+
+            <!-- ================= Side panel: editor or settings (hidden on the home screen) ================= -->
+            <Border x:Name="SidePanel" Grid.Column="1" Width="380" Visibility="Collapsed"
+                    Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1,0,0,0">
+                <Grid>
+                    <!-- Editor -->
+                    <ScrollViewer x:Name="EditorView" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20,14,28,24">
+                            <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Click="BackButton_Click" AutomationProperties.Name="{loc:Localize Common.Back}"
+                                    ToolTip="{loc:Localize Common.BackTooltip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72B;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Localize Common.Back}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Margin="8,10,0,0">
+                                <TextBlock x:Name="EditorTitle" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextMain}"/>
+                                <TextBlock x:Name="EditorSubtitle" Foreground="{DynamicResource Muted}" Margin="0,2,0,0"/>
+
+                                <TextBlock Text="{loc:Localize Editor.WhatToDo}" Style="{StaticResource SectionLabel}"/>
+                                <ComboBox x:Name="TypeCombo" AutomationProperties.Name="{loc:Localize Editor.ActionType}" SelectionChanged="TypeCombo_SelectionChanged">
+                                    <ComboBoxItem Content="{loc:Localize Action.None}"/>
+                                    <ComboBoxItem Content="{loc:Localize Action.Controller}"/>
+                                    <ComboBoxItem Content="{loc:Localize Action.KeyChord}"/>
+                                    <ComboBoxItem Content="{loc:Localize Action.Media}"/>
+                                    <ComboBoxItem Content="{loc:Localize Action.Text}"/>
+                                    <ComboBoxItem Content="{loc:Localize Action.Mouse}"/>
+                                    <ComboBoxItem Content="{loc:Localize Action.Run}"/>
+                                </ComboBox>
+
+                                <!-- Controller button(s): toggles laid out like the controller (built in code) -->
+                                <StackPanel x:Name="ControllerPanel" Visibility="Collapsed">
+                                    <TextBlock Text="{loc:Localize Editor.ControllerButtons}" Style="{StaticResource SectionLabel}"/>
+                                    <!-- DirectInput / Bluetooth: no vendor channel, the targets are kept but not applied -->
+                                    <TextBlock x:Name="ControllerUnavailableText" Style="{StaticResource Hint}" Foreground="{DynamicResource Warn}"
+                                               Margin="0,0,0,8" Visibility="Collapsed" Text="{loc:Localize Remap.UnavailableHint}"/>
+                                    <Border CornerRadius="8" Background="{DynamicResource CardBg}" Padding="8,10"
+                                            BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+                                        <Grid x:Name="ControllerTargetGrid" HorizontalAlignment="Center"
+                                              AutomationProperties.Name="{loc:Localize Editor.ControllerButtons}"/>
+                                    </Border>
+                                    <TextBlock x:Name="ControllerSelectionText" Margin="0,10,0,0" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                                               Text="{loc:Localize Editor.ControllerComboHint}"/>
+                                    <TextBlock x:Name="ControllerStoredHintText" Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                               Text="{loc:Localize Editor.ControllerStoredHint}"/>
+                                </StackPanel>
+
+                                <!-- Keyboard shortcut -->
+                                <StackPanel x:Name="KeyPanel" Visibility="Collapsed">
+                                    <TextBlock Text="{loc:Localize Editor.Shortcut}" Style="{StaticResource SectionLabel}"/>
+                                    <Border CornerRadius="6" Background="{DynamicResource CardBg}" Padding="12,10" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+                                        <TextBlock x:Name="ChordText" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" Text="—"/>
+                                    </Border>
+                                    <Button x:Name="RecordButton" AutomationProperties.Name="{loc:Localize Editor.RecordShortcut}" Margin="0,10,0,0" HorizontalAlignment="Left" Click="RecordButton_Click">
+                                        <TextBlock><Run Text="●  "/><Run Text="{loc:Localize Editor.RecordShortcut}"/></TextBlock>
+                                    </Button>
+                                </StackPanel>
+
+                                <!-- Media key -->
+                                <StackPanel x:Name="MediaPanel" Visibility="Collapsed">
+                                    <TextBlock Text="{loc:Localize Editor.MediaKey}" Style="{StaticResource SectionLabel}"/>
+                                    <ComboBox x:Name="MediaCombo" AutomationProperties.Name="{loc:Localize Editor.MediaKey}" SelectionChanged="AnyField_Changed"/>
+                                </StackPanel>
+
+                                <!-- Text -->
+                                <StackPanel x:Name="TextPanel" Visibility="Collapsed">
+                                    <TextBlock Text="{loc:Localize Editor.TextToType}" Style="{StaticResource SectionLabel}"/>
+                                    <TextBox x:Name="TextToType" AutomationProperties.Name="{loc:Localize Editor.TextToType}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" TextChanged="AnyField_Changed"/>
+                                </StackPanel>
+
+                                <!-- Mouse -->
+                                <StackPanel x:Name="MousePanel" Visibility="Collapsed">
+                                    <TextBlock Text="{loc:Localize Editor.MouseAction}" Style="{StaticResource SectionLabel}"/>
+                                    <ComboBox x:Name="MouseCombo" AutomationProperties.Name="{loc:Localize Editor.MouseAction}" SelectionChanged="AnyField_Changed"/>
+                                </StackPanel>
+
+                                <!-- Run -->
+                                <StackPanel x:Name="RunPanel" Visibility="Collapsed">
+                                    <TextBlock Text="{loc:Localize Editor.RunTarget}" Style="{StaticResource SectionLabel}"/>
+                                    <DockPanel>
+                                        <Button Content="{loc:Localize Common.Browse}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="BrowseButton_Click"/>
+                                        <TextBox x:Name="CommandInput" AutomationProperties.Name="{loc:Localize Editor.RunTarget}" TextChanged="AnyField_Changed"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{loc:Localize Editor.Arguments}" Style="{StaticResource SectionLabel}"/>
+                                    <TextBox x:Name="ArgsInput" AutomationProperties.Name="{loc:Localize Editor.Arguments}" TextChanged="AnyField_Changed"/>
+                                    <TextBlock Margin="0,6,0,0" FontSize="11" Style="{StaticResource Hint}"
+                                               Text="{loc:Localize Editor.RunExamples}"/>
+                                </StackPanel>
+
+                                <!-- Trigger mode -->
+                                <StackPanel x:Name="ModePanel" Visibility="Collapsed">
+                                    <TextBlock Text="{loc:Localize Editor.TriggerMode}" Style="{StaticResource SectionLabel}"/>
+                                    <RadioButton x:Name="ModeOnce" GroupName="Mode" AutomationProperties.Name="{loc:Localize Editor.ModeOnce}" Checked="AnyField_Changed">
+                                        <TextBlock Text="{loc:Localize Editor.ModeOnce}" TextWrapping="Wrap"/>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ModeHold" GroupName="Mode" AutomationProperties.Name="{loc:Localize Editor.ModeHold}" Checked="AnyField_Changed">
+                                        <TextBlock x:Name="ModeHoldText" Text="{loc:Localize Editor.ModeHold}" TextWrapping="Wrap"/>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ModeRepeat" GroupName="Mode" AutomationProperties.Name="{loc:Localize Editor.ModeRepeat}" Checked="AnyField_Changed">
+                                        <TextBlock Text="{loc:Localize Editor.ModeRepeat}" TextWrapping="Wrap"/>
+                                    </RadioButton>
+                                    <WrapPanel Margin="32,2,0,0">
+                                        <TextBlock Text="{loc:Localize Editor.RepeatEvery}" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+                                        <TextBox x:Name="RepeatInput" Width="80" Margin="8,0,8,0" VerticalAlignment="Center" TextChanged="AnyField_Changed"
+                                                 AutomationProperties.Name="{loc:Localize Editor.RepeatIntervalName}"/>
+                                        <TextBlock Text="{loc:Localize Editor.RepeatUnit}" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+                                    </WrapPanel>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                                    <Button x:Name="TestButton" Content="{loc:Localize Editor.Test}" Click="TestButton_Click" Margin="0,0,8,0"/>
+                                    <Button Content="{loc:Localize Editor.Clear}" Click="ClearButton_Click"/>
+
+                                </StackPanel>
+                                <TextBlock x:Name="TestStatus" Margin="0,10,0,0" Style="{StaticResource Hint}" FontSize="13"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Profiles -->
+                    <ScrollViewer x:Name="ProfilesView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20,14,28,24">
+                            <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Click="BackButton_Click" AutomationProperties.Name="{loc:Localize Common.Back}"
+                                    ToolTip="{loc:Localize Common.BackTooltip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72B;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Localize Common.Back}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Margin="8,10,0,0">
+                                <TextBlock Text="{loc:Localize Profiles.Title}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextMain}"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                                           Text="{loc:Localize Profiles.Intro}"/>
+
+                                <!-- which profile to manage (drop-down) + create -->
+                                <TextBlock Text="{loc:Localize Common.Profile}" Style="{StaticResource SectionLabel}"/>
+                                <DockPanel>
+                                    <Button x:Name="NewProfileButton" DockPanel.Dock="Right" Margin="8,0,0,0" AutomationProperties.Name="{loc:Localize Profiles.NewProfile}"
+                                            ToolTip="{loc:Localize Profiles.NewTooltip}" Click="NewProfileButton_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{loc:Localize Profiles.New}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <ComboBox x:Name="ProfileList" AutomationProperties.Name="{loc:Localize Profiles.List}" SelectionChanged="ProfileList_SelectionChanged"/>
+                                </DockPanel>
+
+                                <!-- name form, shown only while creating or renaming -->
+                                <Border x:Name="NameEditor" Visibility="Collapsed" Margin="0,14,0,0" Padding="16,14" CornerRadius="8"
+                                        Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource Accent}" BorderThickness="1.5">
+                                    <StackPanel>
+                                        <TextBlock x:Name="NameEditorTitle" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextMain}" TextWrapping="Wrap"/>
+                                        <TextBox x:Name="ProfileNameInput" Margin="0,10,0,0" AutomationProperties.Name="{loc:Localize Profiles.NameInput}" MaxLength="40"
+                                                 KeyDown="ProfileNameInput_KeyDown" TextChanged="ProfileNameInput_TextChanged"/>
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="{loc:Localize Profiles.NameHint}"/>
+                                        <TextBlock x:Name="NameEditorError" Style="{StaticResource Hint}" Foreground="{DynamicResource Warn}" Margin="0,6,0,0" Visibility="Collapsed"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                            <Button Content="{loc:Localize Common.Cancel}" MinWidth="90" Click="NameCancelButton_Click"/>
+                                            <Button x:Name="NameConfirmButton" MinWidth="90" Margin="8,0,0,0" Style="{DynamicResource AccentButtonStyle}"
+                                                    Click="NameConfirmButton_Click"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- the selected profile and its actions -->
+                                <Border x:Name="ProfileCard" Margin="0,14,0,0" Padding="16,14" CornerRadius="8"
+                                        Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Border x:Name="InUseBadge" DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="10" Padding="10,2"
+                                                    Background="{DynamicResource AccentSoft}">
+                                                <TextBlock Text="{loc:Localize Profiles.InUse}" FontSize="12" Foreground="{DynamicResource Accent}"/>
+                                            </Border>
+                                            <TextBlock x:Name="ProfileCardName" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextMain}"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <TextBlock x:Name="ProfileCardSummary" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+
+                                        <Button x:Name="ActivateProfileButton" Content="{loc:Localize Profiles.Activate}" Margin="0,14,0,0" HorizontalAlignment="Stretch"
+                                                Style="{DynamicResource AccentButtonStyle}" Click="ActivateProfileButton_Click"/>
+
+                                        <StackPanel Margin="0,8,0,0">
+                                            <StackPanel.Resources>
+                                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                                                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                                    <Setter Property="Padding" Value="12,7"/>
+                                                    <Setter Property="Margin" Value="0,4,0,0"/>
+                                                </Style>
+                                            </StackPanel.Resources>
+                                            <Button x:Name="RenameProfileButton" AutomationProperties.Name="{loc:Localize Profiles.Rename}" Click="RenameProfileButton_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE8AC;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Width="22"/>
+                                                    <TextBlock Text="{loc:Localize Profiles.Rename}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="DuplicateProfileButton" AutomationProperties.Name="{loc:Localize Profiles.Duplicate}" Click="DuplicateProfileButton_Click"
+                                                    ToolTip="{loc:Localize Profiles.DuplicateTooltip}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Width="22"/>
+                                                    <TextBlock Text="{loc:Localize Profiles.Duplicate}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="DeleteProfileButton" AutomationProperties.Name="{loc:Localize Profiles.Delete}" Click="DeleteProfileButton_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Width="22"
+                                                               Foreground="{DynamicResource Warn}"/>
+                                                    <TextBlock Text="{loc:Localize Profiles.Delete}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                        <TextBlock x:Name="DefaultProfileHint" Style="{StaticResource Hint}" Margin="0,10,0,0" Visibility="Collapsed"
+                                                   Text="{loc:Localize Profiles.DefaultFixedHint}"/>
+
+                                        <!-- programs that activate this profile (not for "Padrão") -->
+                                        <StackPanel x:Name="ProgramsSection">
+                                            <TextBlock Text="{loc:Localize Profiles.Programs}" Style="{StaticResource SectionLabel}"/>
+                                            <StackPanel x:Name="ProgramsList" AutomationProperties.Name="{loc:Localize Profiles.Programs}"/>
+                                            <TextBlock x:Name="ProgramsEmptyText" Style="{StaticResource Hint}"
+                                                       Text="{loc:Localize Profiles.ProgramsEmpty}"/>
+                                            <Button x:Name="AddProgramButton" Content="{loc:Localize Profiles.AddProgram}" Margin="0,8,0,0" HorizontalAlignment="Left"
+                                                    AutomationProperties.Name="{loc:Localize Profiles.AddProgramName}" Click="AddProgramButton_Click"
+                                                    ToolTip="{loc:Localize Profiles.AddProgramTooltip}"/>
+                                            <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                                                       Text="{loc:Localize Profiles.ProgramsHint}"/>
+                                            <TextBlock x:Name="AutoSwitchOffHint" Style="{StaticResource Hint}" Foreground="{DynamicResource Warn}" Margin="0,6,0,0"
+                                                       Visibility="Collapsed"
+                                                       Text="{loc:Localize Profiles.AutoSwitchOff}"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="DefaultProgramsHint" Style="{StaticResource Hint}" Margin="0,8,0,0" Visibility="Collapsed"
+                                                   Text="{loc:Localize Profiles.DefaultProgramsHint}"/>
+
+                                        <!-- "Modo mouse" of this profile (spec §2); every change is saved at once -->
+                                        <StackPanel x:Name="MouseModeSection">
+                                            <TextBlock Text="{loc:Localize MouseMode.Title}" Style="{StaticResource SectionLabel}"/>
+                                            <CheckBox x:Name="MouseModeEnabledCheck" AutomationProperties.Name="{loc:Localize MouseMode.Enable}"
+                                                      Checked="MouseModeField_Changed" Unchecked="MouseModeField_Changed">
+                                                <TextBlock Text="{loc:Localize MouseMode.Enable}" TextWrapping="Wrap"/>
+                                            </CheckBox>
+                                            <StackPanel x:Name="MouseModeOptions" Margin="0,4,0,0">
+                                                <TextBlock Text="{loc:Localize MouseMode.PointerStick}" Style="{StaticResource SectionLabel}" Margin="0,10,0,6"/>
+                                                <WrapPanel>
+                                                    <RadioButton x:Name="PointerStickLeft" GroupName="MousePointerStick" Margin="0,0,16,0"
+                                                                 AutomationProperties.Name="{loc:Localize MouseMode.PointerStickLeftName}" Checked="MouseModeField_Changed">
+                                                        <TextBlock Text="{loc:Localize MouseMode.StickLeft}"/>
+                                                    </RadioButton>
+                                                    <RadioButton x:Name="PointerStickRight" GroupName="MousePointerStick"
+                                                                 AutomationProperties.Name="{loc:Localize MouseMode.PointerStickRightName}" Checked="MouseModeField_Changed">
+                                                        <TextBlock Text="{loc:Localize MouseMode.StickRight}"/>
+                                                    </RadioButton>
+                                                </WrapPanel>
+                                                <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" Text="{loc:Localize MouseMode.ScrollStickHint}"/>
+
+                                                <DockPanel Margin="0,12,0,0">
+                                                    <TextBlock x:Name="PointerSpeedValue" DockPanel.Dock="Right" Foreground="{DynamicResource TextMain}"/>
+                                                    <TextBlock Text="{loc:Localize MouseMode.PointerSpeed}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                                                </DockPanel>
+                                                <Slider x:Name="PointerSpeedSlider" Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                        SmallChange="1" LargeChange="1" Margin="0,4,0,0"
+                                                        AutomationProperties.Name="{loc:Localize MouseMode.PointerSpeed}" ValueChanged="MouseModeSlider_Changed"/>
+
+                                                <DockPanel Margin="0,10,0,0">
+                                                    <TextBlock x:Name="ScrollSpeedValue" DockPanel.Dock="Right" Foreground="{DynamicResource TextMain}"/>
+                                                    <TextBlock Text="{loc:Localize MouseMode.ScrollSpeed}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                                                </DockPanel>
+                                                <Slider x:Name="ScrollSpeedSlider" Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                        SmallChange="1" LargeChange="1" Margin="0,4,0,0"
+                                                        AutomationProperties.Name="{loc:Localize MouseMode.ScrollSpeed}" ValueChanged="MouseModeSlider_Changed"/>
+
+                                                <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0" Text="{loc:Localize MouseMode.Buttons}"/>
+                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource Hint}" Foreground="{DynamicResource Warn}" Margin="0,8,0,0"
+                                                       Text="{loc:Localize MouseMode.GamesWarning}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock x:Name="ProfileStatus" Style="{StaticResource Hint}" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Settings -->
+                    <ScrollViewer x:Name="SettingsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20,14,28,24">
+                            <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Click="BackButton_Click" AutomationProperties.Name="{loc:Localize Common.Back}"
+                                    ToolTip="{loc:Localize Common.BackTooltip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72B;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Localize Common.Back}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Margin="8,10,0,0">
+                                <TextBlock Text="{loc:Localize Common.Settings}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextMain}"/>
+
+                                <TextBlock Text="{loc:Localize Settings.Language}" Style="{StaticResource SectionLabel}"/>
+                                <ComboBox x:Name="LanguageCombo" AutomationProperties.Name="{loc:Localize Settings.Language}" SelectionChanged="LanguageCombo_SelectionChanged"
+                                          PreviewKeyDown="ClosedSelector_PreviewKeyDown">
+                                    <ComboBoxItem Content="{loc:Localize Language.System}"/>
+                                    <ComboBoxItem Content="{loc:Localize Language.Portuguese}"/>
+                                    <ComboBoxItem Content="{loc:Localize Language.English}"/>
+                                    <ComboBoxItem Content="{loc:Localize Language.Spanish}"/>
+                                </ComboBox>
+                                <TextBlock x:Name="LanguageStatus" Style="{StaticResource Hint}" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"
+                                           Visibility="Collapsed"/>
+
+                                <TextBlock Text="{loc:Localize Settings.Shortcuts}" Style="{StaticResource SectionLabel}"/>
+                                <CheckBox x:Name="PauseCheck" AutomationProperties.Name="{loc:Localize Common.PauseShortcuts}"
+                                          Checked="PauseCheck_Changed" Unchecked="PauseCheck_Changed">
+                                    <TextBlock Text="{loc:Localize Common.PauseShortcuts}" TextWrapping="Wrap"/>
+                                </CheckBox>
+                                <Button x:Name="UnbindAllButton" Margin="0,10,0,0" HorizontalAlignment="Left" Click="UnbindAllButton_Click"
+                                        AutomationProperties.Name="{loc:Localize Settings.UnbindAll}">
+                                    <TextBlock Text="{loc:Localize Settings.UnbindAll}" TextWrapping="Wrap"/>
+                                </Button>
+
+                                <TextBlock Text="{loc:Localize Settings.Theme}" Style="{StaticResource SectionLabel}"/>
+                                <ComboBox x:Name="ThemeCombo" AutomationProperties.Name="{loc:Localize Settings.ThemeName}" SelectionChanged="ThemeCombo_SelectionChanged">
+                                    <ComboBoxItem Content="{loc:Localize Settings.ThemeSystem}"/>
+                                    <ComboBoxItem Content="{loc:Localize Settings.ThemeLight}"/>
+                                    <ComboBoxItem Content="{loc:Localize Settings.ThemeDark}"/>
+                                </ComboBox>
+
+                                <TextBlock Text="{loc:Localize Settings.General}" Style="{StaticResource SectionLabel}"/>
+                                <CheckBox x:Name="AutostartCheck" AutomationProperties.Name="{loc:Localize Settings.Autostart}"
+                                          Checked="AutostartCheck_Changed" Unchecked="AutostartCheck_Changed">
+                                    <TextBlock Text="{loc:Localize Settings.Autostart}" TextWrapping="Wrap"/>
+                                </CheckBox>
+                                <CheckBox x:Name="CloseToTrayCheck" Margin="0,6,0,0" AutomationProperties.Name="{loc:Localize Settings.CloseToTray}"
+                                          ToolTip="{loc:Localize Settings.CloseToTrayTooltip}"
+                                          Checked="CloseToTrayCheck_Changed" Unchecked="CloseToTrayCheck_Changed">
+                                    <TextBlock Text="{loc:Localize Settings.CloseToTray}" TextWrapping="Wrap"/>
+                                </CheckBox>
+                                <CheckBox x:Name="NotifyCheck" Margin="0,6,0,0" AutomationProperties.Name="{loc:Localize Settings.NotifyConnection}"
+                                          Checked="NotifyCheck_Changed" Unchecked="NotifyCheck_Changed">
+                                    <TextBlock Text="{loc:Localize Settings.NotifyConnection}" TextWrapping="Wrap"/>
+                                </CheckBox>
+                                <CheckBox x:Name="AutoSwitchCheck" Margin="0,6,0,0" AutomationProperties.Name="{loc:Localize Settings.AutoSwitch}"
+                                          Checked="AutoSwitchCheck_Changed" Unchecked="AutoSwitchCheck_Changed">
+                                    <TextBlock Text="{loc:Localize Settings.AutoSwitch}" TextWrapping="Wrap"/>
+                                </CheckBox>
+                                <CheckBox x:Name="NotifyProfileSwitchCheck" Margin="0,6,0,0" AutomationProperties.Name="{loc:Localize Settings.NotifyProfileSwitch}"
+                                          Checked="NotifyProfileSwitchCheck_Changed" Unchecked="NotifyProfileSwitchCheck_Changed">
+                                    <TextBlock Text="{loc:Localize Settings.NotifyProfileSwitch}" TextWrapping="Wrap"/>
+                                </CheckBox>
+                                <CheckBox x:Name="MuteNotificationsCheck" Margin="0,6,0,0" AutomationProperties.Name="{loc:Localize Settings.MuteNotifications}"
+                                          Checked="MuteNotificationsCheck_Changed" Unchecked="MuteNotificationsCheck_Changed">
+                                    <TextBlock Text="{loc:Localize Settings.MuteNotifications}" TextWrapping="Wrap"/>
+                                </CheckBox>
+                                <TextBlock x:Name="AutostartStatus" Style="{StaticResource Hint}" Foreground="{DynamicResource Warn}" Margin="0,6,0,0" Visibility="Collapsed"/>
+
+                                <TextBlock Text="{loc:Localize Settings.ComboSection}" Style="{StaticResource SectionLabel}"/>
+                                <Border CornerRadius="6" Background="{DynamicResource CardBg}" Padding="12,10" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+                                    <TextBlock x:Name="ComboText" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Accent}"/>
+                                </Border>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <Button x:Name="RecordComboButton" Content="{loc:Localize Settings.RecordCombo}" Margin="0,0,8,0" Click="RecordComboButton_Click"
+                                            AutomationProperties.Name="{loc:Localize Settings.RecordComboName}"/>
+                                    <Button x:Name="RemoveComboButton" Content="{loc:Localize Common.Remove}" Click="RemoveComboButton_Click"
+                                            AutomationProperties.Name="{loc:Localize Settings.RemoveComboName}"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="ComboStatus" Style="{StaticResource Hint}" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"
+                                           Visibility="Collapsed"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                           Text="{loc:Localize Settings.ComboHoldHint}"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                           Text="{loc:Localize Settings.ComboGameHint}"/>
+
+                                <TextBlock Text="{loc:Localize Settings.ConfigCopy}" Style="{StaticResource SectionLabel}"/>
+                                <WrapPanel>
+                                    <Button x:Name="ExportConfigButton" Content="{loc:Localize Settings.ExportConfig}" Margin="0,0,8,0" Click="ExportConfigButton_Click"
+                                            AutomationProperties.Name="{loc:Localize Settings.ExportConfigName}"/>
+                                    <Button x:Name="ImportConfigButton" Content="{loc:Localize Settings.ImportConfig}" Click="ImportConfigButton_Click"
+                                            AutomationProperties.Name="{loc:Localize Settings.ImportConfigName}"/>
+                                </WrapPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                           Text="{loc:Localize Settings.ConfigCopyHint}"/>
+                                <TextBlock x:Name="ConfigCopyStatus" Style="{StaticResource Hint}" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"
+                                           TextWrapping="Wrap" Visibility="Collapsed"/>
+
+                                <TextBlock Text="{loc:Localize Settings.Controller}" Style="{StaticResource SectionLabel}"/>
+                                <Button x:Name="RestoreControllerButton" HorizontalAlignment="Left" Click="RestoreControllerButton_Click"
+                                        AutomationProperties.Name="{loc:Localize Settings.RestoreController}">
+                                    <TextBlock Text="{loc:Localize Settings.RestoreController}" TextWrapping="Wrap"/>
+                                </Button>
+                                <TextBlock x:Name="RestoreUnavailableText" Style="{StaticResource Hint}" Foreground="{DynamicResource Warn}"
+                                           Margin="0,6,0,0" Visibility="Collapsed" Text="{loc:Localize Remap.UnavailableHint}"/>
+                                <TextBlock x:Name="ControllerBackupText" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="RestoreStatus" Style="{StaticResource Hint}" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"
+                                           Visibility="Collapsed"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                           Text="{loc:Localize Settings.RestoreLastResort}"/>
+
+                                <TextBlock Text="{loc:Localize Settings.Administrator}" Style="{StaticResource SectionLabel}"/>
+                                <CheckBox x:Name="ElevatedCheck" AutomationProperties.Name="{loc:Localize Settings.RunElevated}"
+                                          Checked="ElevatedCheck_Changed" Unchecked="ElevatedCheck_Changed">
+                                    <TextBlock Text="{loc:Localize Settings.RunElevated}" TextWrapping="Wrap"/>
+                                </CheckBox>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                           Text="{loc:Localize Settings.RunElevatedHint}"/>
+                                <TextBlock x:Name="ElevatedStatus" Style="{StaticResource Hint}" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"/>
+
+                                <TextBlock Text="{loc:Localize Settings.About}" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock x:Name="VersionText" Style="{StaticResource Hint}"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                                           Text="{loc:Localize Settings.SupportText}"/>
+                                <Button Margin="0,8,0,0" HorizontalAlignment="Left" Click="SupportLink_Click"
+                                        AutomationProperties.Name="{loc:Localize Settings.Support}" ToolTip="buymeacoffee.com/dsgio">
+                                    <TextBlock TextWrapping="Wrap"><Run Text="☕  "/><Run Text="{loc:Localize Settings.Support}"/></TextBlock>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ================= Not connected: only the connection instructions ================= -->
+        <Grid x:Name="DisconnectedScreen" Grid.Row="1" Visibility="Collapsed" Background="{DynamicResource WindowBg}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520" Margin="32">
+                <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="64" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource Muted}"/>
+                <TextBlock x:Name="DisconnectedTitle" Margin="0,18,0,0" FontSize="24" FontWeight="SemiBold" TextAlignment="Center"
+                           TextWrapping="Wrap" Foreground="{DynamicResource TextMain}"/>
+                <TextBlock x:Name="DisconnectedText" Margin="0,8,0,0" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Muted}"/>
+                <Border x:Name="DisconnectedSteps" Margin="0,22,0,0" Padding="20,14" CornerRadius="10"
+                        Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock x:Name="Step1" FontSize="14" Foreground="{DynamicResource TextMain}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="Step2" FontSize="14" Margin="0,8,0,0" Foreground="{DynamicResource TextMain}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="Step3" FontSize="14" Margin="0,8,0,0" Foreground="{DynamicResource TextMain}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="StepsNote" FontSize="12" Margin="0,12,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <ProgressBar IsIndeterminate="True" Width="180" Margin="0,24,0,0" HorizontalAlignment="Center"/>
+                <TextBlock Margin="0,8,0,0" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource Muted}"
+                           Text="{loc:Localize Disconnected.SearchingAutomatically}"/>
+
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

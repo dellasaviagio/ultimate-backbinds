@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Light palette. Keys are shared with the other palette; use DynamicResource. -->
+    <SolidColorBrush x:Key="WindowBg" Color="#F3F5F8"/>
+    <SolidColorBrush x:Key="PanelBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="CardBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="CardBgSelected" Color="#E6F3FC"/>
+    <SolidColorBrush x:Key="CardBorder" Color="#D3D9E1"/>
+    <SolidColorBrush x:Key="Accent" Color="#0078D4"/>
+    <SolidColorBrush x:Key="AccentSoft" Color="#330078D4"/>
+    <SolidColorBrush x:Key="Muted" Color="#5F6B7A"/>
+    <SolidColorBrush x:Key="TextMain" Color="#1B1F24"/>
+    <SolidColorBrush x:Key="Ok" Color="#1E9E57"/>
+    <SolidColorBrush x:Key="Warn" Color="#9A5B00"/>
+    <SolidColorBrush x:Key="WarnBg" Color="#22FFB020"/>
+    <SolidColorBrush x:Key="Off" Color="#8A93A3"/>
+    <SolidColorBrush x:Key="BodyFill" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BodyStroke" Color="#BCC3CD"/>
+    <SolidColorBrush x:Key="BodyDetail" Color="#EEF1F5"/>
+    <SolidColorBrush x:Key="BodyDetailStroke" Color="#C6CCD5"/>
+    <SolidColorBrush x:Key="HotspotFill" Color="#E1E5EB"/>
+    <SolidColorBrush x:Key="Callout" Color="#A3ABB7"/>
+    <SolidColorBrush x:Key="Contacts" Color="#B8924F"/>
+</ResourceDictionary>

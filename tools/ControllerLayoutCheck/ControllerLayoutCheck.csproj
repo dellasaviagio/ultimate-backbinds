@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline check of the controller config encoder. Links only the app's pure layout/protocol
+       files; it has no HID code and never opens a device. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\UltimateBackBinds\Device\ControllerConfigLayout.cs" Link="Linked\ControllerConfigLayout.cs" />
+    <Compile Include="..\..\src\UltimateBackBinds\Device\ControllerConfigProtocol.cs" Link="Linked\ControllerConfigProtocol.cs" />
+    <Compile Include="..\..\src\UltimateBackBinds\Core\ControllerTarget.cs" Link="Linked\ControllerTarget.cs" />
+    <Compile Include="..\..\src\UltimateBackBinds\Core\ExtraButton.cs" Link="Linked\ExtraButton.cs" />
+  </ItemGroup>
+</Project>
