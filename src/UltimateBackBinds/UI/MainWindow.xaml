@@ -25,12 +25,37 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Official 8BitDo software warning (shown on every screen) -->
-        <Border x:Name="WarningBanner" Visibility="Collapsed" Margin="28,16,28,0" Padding="12,8"
-                CornerRadius="6" Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource Warn}" BorderThickness="1">
-            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Warn}"
-                       Text="{loc:Localize Home.OfficialSoftwareBanner}"/>
-        </Border>
+        <StackPanel>
+            <!-- Official 8BitDo software warning (shown on every screen) -->
+            <Border x:Name="WarningBanner" Visibility="Collapsed" Margin="28,16,28,0" Padding="12,8"
+                    CornerRadius="6" Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource Warn}" BorderThickness="1">
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Warn}"
+                           Text="{loc:Localize Home.OfficialSoftwareBanner}"/>
+            </Border>
+
+            <!-- Newer version known: "Atualizar" (installed) or "Abrir página da versão", progress and errors -->
+            <Border x:Name="UpdateBanner" Visibility="Collapsed" Margin="28,16,28,0" Padding="12,8"
+                    CornerRadius="6" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource Accent}" BorderThickness="1">
+                <DockPanel>
+                    <Button x:Name="UpdateDismissButton" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Padding="6,4" Margin="6,0,0,0"
+                            VerticalAlignment="Center" Click="UpdateDismissButton_Click"
+                            AutomationProperties.Name="{loc:Localize Update.DismissName}" ToolTip="{loc:Localize Update.DismissName}">
+                        <TextBlock Text="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button x:Name="UpdatePageButton" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" Click="UpdatePageButton_Click"
+                            Content="{loc:Localize Update.OpenPage}" AutomationProperties.Name="{loc:Localize Update.OpenPage}"/>
+                    <Button x:Name="UpdateInstallButton" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" Click="UpdateInstallButton_Click"
+                            Style="{DynamicResource AccentButtonStyle}" Content="{loc:Localize Update.Install}"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="UpdateBannerTitle" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextMain}"/>
+                        <TextBlock x:Name="UpdateBannerDetail" Style="{StaticResource Hint}" Margin="0,2,0,0" Visibility="Collapsed"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                        <ProgressBar x:Name="UpdateProgress" Height="4" Margin="0,6,0,0" Maximum="100" Visibility="Collapsed"
+                                     AutomationProperties.Name="{loc:Localize Update.ProgressName}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
 
         <!-- ================= Connected: controller rear view + side panel ================= -->
         <Grid x:Name="MainContent" Grid.Row="1">
@@ -515,6 +540,15 @@
                                     <TextBlock Text="{loc:Localize Settings.MuteNotifications}" TextWrapping="Wrap"/>
                                 </CheckBox>
                                 <TextBlock x:Name="AutostartStatus" Style="{StaticResource Hint}" Foreground="{DynamicResource Warn}" Margin="0,6,0,0" Visibility="Collapsed"/>
+                                <CheckBox x:Name="CheckForUpdatesCheck" Margin="0,6,0,0" AutomationProperties.Name="{loc:Localize Settings.CheckForUpdates}"
+                                          AutomationProperties.HelpText="{loc:Localize Settings.CheckForUpdatesTooltip}"
+                                          ToolTip="{loc:Localize Settings.CheckForUpdatesTooltip}"
+                                          Checked="CheckForUpdatesCheck_Changed" Unchecked="CheckForUpdatesCheck_Changed">
+                                    <TextBlock Text="{loc:Localize Settings.CheckForUpdates}" TextWrapping="Wrap"/>
+                                </CheckBox>
+                                <TextBlock x:Name="UpdateStatusText" Style="{StaticResource Hint}" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/>
+                                <Button x:Name="CheckNowButton" Margin="0,8,0,0" HorizontalAlignment="Left" Click="CheckNowButton_Click"
+                                        Content="{loc:Localize Settings.CheckNow}" AutomationProperties.Name="{loc:Localize Settings.CheckNowName}"/>
 
                                 <TextBlock Text="{loc:Localize Settings.ComboSection}" Style="{StaticResource SectionLabel}"/>
                                 <Border CornerRadius="6" Background="{DynamicResource CardBg}" Padding="12,10" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">

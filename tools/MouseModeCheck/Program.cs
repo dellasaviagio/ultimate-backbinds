@@ -46,6 +46,7 @@ static class Program
         LenientJson();
         Freshness();
         ControllerClicks();
+        MiddleClicks();
         ControllerLoop();
         ConfigWiring(args.Length > 0 ? args[0] : null);
 
@@ -615,6 +616,102 @@ static class Program
         var afterDispose = d.Take();
         Check("dispose: releases the held button once", Is(onDispose, "Left up"), Show(onDispose));
         Check("dispose: nothing is sent afterwards", afterDispose.Length == 0 && !dc.IsActive, Show(afterDispose));
+    }
+
+    private const uint L3 = MouseModeController.LeftStickClick, R3 = MouseModeController.RightStickClick;
+
+    /// <summary>Clicking the scroll stick presses the middle button (spec §2 "Modo mouse").</summary>
+    private static void MiddleClicks()
+    {
+        Check("middle: L3 is 0x2, R3 is 0x4", L3 == 0x2 && R3 == 0x4);
+
+        // Default: pointer on the left stick → the right stick scrolls → R3 = middle, L3 nothing.
+        var o = new RecordingOutput();
+        var c = Active(o);
+        c.OnMask(R3);
+        var press = o.Take();
+        c.OnMask(0);
+        var release = o.Take();
+        Check("middle: pointer left → R3 press/release → middle down/up", Is(press, "Middle down") && Is(release, "Middle up"),
+            $"{Show(press)} / {Show(release)}");
+        c.OnMask(L3);
+        c.OnMask(0);
+        var pointerClick = o.Take();
+        Check("middle: pointer left → L3 (pointer stick) does not click", pointerClick.Length == 0, Show(pointerClick));
+        c.OnMask(A | R3);
+        c.OnMask(0);
+        var together = o.Take();
+        Check("middle: A and R3 together → left and middle", Is(together, "Left down", "Middle down", "Left up", "Middle up"), Show(together));
+
+        // Pointer on the right stick → the left stick scrolls → L3 = middle, R3 nothing.
+        var r = new RecordingOutput();
+        var rc = Active(r);
+        rc.SetProfile("desk", new MouseModeSettings { Enabled = true, PointerStick = MouseStick.Right });
+        r.Take();
+        rc.OnMask(R3);
+        rc.OnMask(0);
+        var rightPointer = r.Take();
+        rc.OnMask(L3);
+        rc.OnMask(0);
+        var leftScroll = r.Take();
+        Check("middle: pointer right → R3 does not click", rightPointer.Length == 0, Show(rightPointer));
+        Check("middle: pointer right → L3 press/release → middle down/up", Is(leftScroll, "Middle down", "Middle up"), Show(leftScroll));
+
+        // Swapping the pointer stick while the scroll stick is held releases the middle button once;
+        // the later physical release (now the pointer stick) sends nothing.
+        var w = new RecordingOutput();
+        var wc = Active(w);
+        wc.OnMask(R3);
+        w.Take();
+        wc.SetProfile("desk", new MouseModeSettings { Enabled = true, PointerStick = MouseStick.Right });
+        var swapped = w.Take();
+        wc.OnMask(0);
+        var afterSwap = w.Take();
+        Check("middle: swapping the pointer stick while held → exactly one middle up", Is(swapped, "Middle up") && afterSwap.Length == 0,
+            $"{Show(swapped)} / then {Show(afterSwap)}");
+
+        // Stops and loss release the middle button too.
+        foreach (var (name, stop) in new (string, Action<MouseModeController>)[]
+        {
+            ("pause", x => x.SetPaused(true)),
+            ("disconnect", x => x.SetConnected(false)),
+            ("setting turned off", x => x.SetProfile("desk", Off)),
+            ("profile switch", x => x.SetProfile("other", On)),
+            ("dispose", x => x.Dispose()),
+        })
+        {
+            var s = new RecordingOutput();
+            var sc = Active(s);
+            sc.OnMask(R3);
+            s.Take();
+            stop(sc);
+            var released = s.Take();
+            sc.OnMask(0);
+            var later = s.Take();
+            Check($"middle: {name} with the scroll stick held → one middle up", Is(released, "Middle up") && later.Length == 0,
+                $"{Show(released)} / {Show(later)}");
+        }
+        // A scroll stick already held when mouse mode becomes active does not click until pressed again.
+        var h = new RecordingOutput();
+        var hc = Active(h);
+        hc.SetPaused(true);
+        hc.OnMask(R3);
+        hc.SetPaused(false);
+        var onResume = h.Take();
+        hc.OnMask(0);
+        var heldRelease = h.Take();
+        hc.OnMask(R3);
+        var nextPress = h.Take();
+        Check("middle: becoming active with the scroll stick held sends nothing; the next press clicks",
+            onResume.Length == 0 && heldRelease.Length == 0 && Is(nextPress, "Middle down"),
+            $"{Show(onResume)} / {Show(heldRelease)} / {Show(nextPress)}");
+
+        var z = new RecordingOutput();
+        var zc = Active(z);
+        zc.OnMask(R3);
+        z.Take();
+        zc.OnMask(0);
+        Check("middle: mask 0 (loss/silence) releases the middle button", Is(z.Take(), "Middle up"));
     }
 
     private static void StopReleases(string name, Action<MouseModeController> stop)

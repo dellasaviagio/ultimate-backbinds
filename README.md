@@ -50,7 +50,8 @@ Windows, in any program or game.
 
 - Tray icon; a window to configure; optional start with Windows.
 - One action per extra button:
-  - **Keyboard shortcut** (e.g. `Ctrl + Shift + M`, or just `Shift`), recorded by pressing it;
+  - **Keyboard shortcut** — any keys together (e.g. `Ctrl + Shift + M`, `B + C`, `F11 + F12`, or just
+    `Shift`), recorded by pressing it;
   - **Media key** (play/pause, next, previous, stop, volume +/−, mute);
   - **Type text** (line breaks → Enter);
   - **Mouse** (left, right, middle, back, forward, scroll up/down) — behaves exactly like the real button;
@@ -72,7 +73,8 @@ Windows, in any program or game.
   1 second moves to the next profile, with a notification showing its name.
 - **Mouse mode** (per profile, e.g. a "Desktop" profile): the analog sticks become a mouse — you choose
   which stick moves the pointer and the other scrolls (vertical and horizontal); **A = left click**,
-  **B = right click** (hold to drag); pointer and scroll speed from 1 to 10. Works in every connection
+  **B = right click** (hold to drag), **pressing the scroll stick = middle click**; pointer and scroll
+  speed from 1 to 10. Works in every connection
   mode. **Note:** games also receive the sticks and the A/B buttons — use mouse mode in a desktop
   profile and switch profiles before playing (automatically by program, or with the controller
   combination).
@@ -106,8 +108,9 @@ Download from [Releases](../../releases). Two options, same features:
   `C:\Program Files\Ultimate BackBinds`, adds a Start menu entry and an uninstaller under "Installed
   apps". It asks for administrator confirmation (UAC) **once**, during installation. With it,
   "Run as administrator" + "Start with Windows" starts the app elevated **without a prompt** at every
-  sign-in. To update, run the new installer (it closes the running app); uninstalling removes the
-  autostart and keeps your settings.
+  sign-in. Updates: since 0.8.2 the app tells you when a new version is out and installs it with one
+  click on **Update** (see *Updates and privacy* below); you can also just run the new installer (it
+  closes the running app). Uninstalling removes the autostart and keeps your settings.
 - **Portable** (`UltimateBackBinds-win-x64.zip`): a single `.exe` that runs from any folder. In
   administrator mode Windows asks for confirmation at every start.
 
@@ -117,6 +120,19 @@ yet: click **More info → Run anyway**.
 Your files: settings in `%APPDATA%\UltimateBackBinds\config.json`, log in
 `%APPDATA%\UltimateBackBinds\log.txt`.
 
+### Updates and privacy
+
+The update check is the app's **only** network access. About 30 seconds after it starts and then once
+a day, it asks the GitHub API for the latest release of this repository. That request carries no
+account, cookie or identifier, only the app name and version as the User-Agent. When a newer version
+exists you get a notification and a banner. Nothing is downloaded until you click **Update**. Then it
+downloads the installer from this repository's release, checks its SHA-256 against the release's
+`SHA256SUMS.txt`, and runs it silently. Windows asks for administrator confirmation once, unless the
+app already runs as administrator. The installer closes the app and reopens it on the new version.
+GitHub sees your IP address, as with any web request. The portable copy only links to the release page. Turn the check off in
+**Settings → General → Check for updates automatically**; **Check now** still works on demand. The
+hash proves the file arrived intact, not who built it: the app is not code-signed yet.
+
 ## How to use
 
 1. Open **Ultimate BackBinds**. The status at the top should say **"Connected via the 2.4G dongle"**
@@ -125,7 +141,8 @@ Your files: settings in `%APPDATA%\UltimateBackBinds\config.json`, log in
    extra button** while the window is focused. The editor opens on the right; **← Back** (or **Esc**)
    returns to the home screen.
 3. Under **"What to do"**, choose the action. For a **keyboard shortcut** recording starts by itself:
-   **press the combination and release it** — it is recorded on release. Windows shortcuts such as
+   **hold the keys together and release** — it is recorded when you release the first one. Any keys
+   combine, not only Ctrl/Shift/Alt/Win plus one key (e.g. **B + C**, **F11 + F12**). Windows shortcuts such as
    **Win**, **Win + Tab** and **Alt + Tab** are recorded without firing. **Esc** always cancels; to use
    Esc itself in the shortcut, click **Use Esc**.
 4. Choose **how to trigger** (once / keep pressed / repeat).

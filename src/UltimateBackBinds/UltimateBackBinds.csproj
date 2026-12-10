@@ -10,7 +10,7 @@
     <AssemblyName>UltimateBackBinds</AssemblyName>
     <RootNamespace>UltimateBackBinds</RootNamespace>
     <Product>Ultimate BackBinds</Product>
-    <Version>0.8.1</Version>
+    <Version>0.8.2</Version>
     <!-- No DOTNET_STARTUP_HOOKS: an environment variable must not inject code into the (optionally
          elevated) process. -->
     <StartupHookSupport>false</StartupHookSupport>

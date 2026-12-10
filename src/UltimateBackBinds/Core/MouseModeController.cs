@@ -5,8 +5,8 @@ using UltimateBackBinds.Device;
 
 namespace UltimateBackBinds.Core;
 
-/// <summary>Mouse buttons mouse mode presses: A = left, B = right.</summary>
-public enum MouseModeButton { Left, Right }
+/// <summary>Mouse buttons mouse mode presses: A = left, B = right, scroll-stick click = middle.</summary>
+public enum MouseModeButton { Left, Right, Middle }
 
 /// <summary>Where mouse mode sends its input. The app uses SendInput (<c>SystemMouseModeOutput</c>);
 /// the offline check records the calls.</summary>
@@ -22,7 +22,8 @@ public interface IMouseModeOutput
 
 /// <summary>
 /// "Modo mouse" (spec §2 "Modo mouse", §3 "Mouse mode"): while active, the pointer stick moves the
-/// pointer, the other stick scrolls and A/B press and release the left/right mouse button.
+/// pointer, the other stick scrolls, A/B press and release the left/right mouse button and clicking the
+/// scroll stick (L3 or R3, whichever stick scrolls) presses and releases the middle button.
 /// <para>Active while the active profile has it on, the controller is connected (any mode), "Pausar
 /// atalhos" is off and no combination is being recorded. Whenever it stops — for any of those
 /// reasons, the setting turned off, a different active profile, a fault of its loop or
@@ -50,6 +51,10 @@ public sealed class MouseModeController : IDisposable
     public const uint ButtonA = 0x2000;
     public const uint ButtonB = 0x1000;
 
+    /// <summary>"Read keys" mask bits of the stick clicks L3 and R3 (same bits on both device paths).</summary>
+    public const uint LeftStickClick = 0x2;
+    public const uint RightStickClick = 0x4;
+
     private readonly object _gate = new();
     private readonly Func<StickSnapshot> _readSticks;
     private readonly IMouseModeOutput _output;
@@ -64,7 +69,10 @@ public sealed class MouseModeController : IDisposable
     private bool _connected, _paused, _recording, _disposed, _faulted;
     private bool _active;
     private uint _lastMask;
-    private bool _leftHeld, _rightHeld;
+    private bool _leftHeld, _rightHeld, _middleHeld;
+
+    /// <summary>Under the lock: the click bit of the stick that scrolls.</summary>
+    private uint ScrollStickClick => _settings.PointerStick == MouseStick.Right ? LeftStickClick : RightStickClick;
 
     /// <param name="readSticks">Latest stick snapshot of the device layer (thread-safe).</param>
     /// <param name="output">Where clicks and motion go.</param>
@@ -119,6 +127,7 @@ public sealed class MouseModeController : IDisposable
             else if (otherStick)
             {
                 _motion.Clear(); // the sticks swapped roles
+                ReleaseMiddle(); // its release would come from the other stick's bit now
             }
         });
     }
@@ -168,9 +177,10 @@ public sealed class MouseModeController : IDisposable
 
     // ------------------------------------------------------------------ clicks
 
-    /// <summary>New "read keys" mask from the device thread (also 0 on loss and silence): A and B
-    /// edges press and release the left/right button while active. The mask is always remembered, so a
-    /// button already held when mouse mode starts does not click until it is pressed again.</summary>
+    /// <summary>New "read keys" mask from the device thread (also 0 on loss and silence): A, B and
+    /// scroll-stick-click edges press and release the left/right/middle button while active. The mask is
+    /// always remembered, so a button already held when mouse mode starts does not click until it is
+    /// pressed again.</summary>
     public void OnMask(uint mask)
     {
         lock (_gate)
@@ -182,6 +192,7 @@ public sealed class MouseModeController : IDisposable
             {
                 Edge(previous, mask, ButtonA, ref _leftHeld, MouseModeButton.Left);
                 Edge(previous, mask, ButtonB, ref _rightHeld, MouseModeButton.Right);
+                Edge(previous, mask, ScrollStickClick, ref _middleHeld, MouseModeButton.Middle);
             }
             catch (Exception ex)
             {
@@ -223,6 +234,22 @@ public sealed class MouseModeController : IDisposable
         try
         {
             if (right) _output.ButtonUp(MouseModeButton.Right);
+        }
+        catch (Exception ex)
+        {
+            _log("Erro ao soltar o clique do modo mouse: " + ex.Message);
+        }
+        ReleaseMiddle();
+    }
+
+    /// <summary>Under the lock: releases the middle button if this mode holds it.</summary>
+    private void ReleaseMiddle()
+    {
+        if (!_middleHeld) return;
+        _middleHeld = false;
+        try
+        {
+            _output.ButtonUp(MouseModeButton.Middle);
         }
         catch (Exception ex)
         {

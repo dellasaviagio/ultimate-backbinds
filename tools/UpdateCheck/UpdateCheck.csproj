@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline check of the update rules (spec §3 Updates): release JSON parsing, version comparison,
+       URL allow-lists, SHA256SUMS parsing and the install-kind decision. Links only the app's pure
+       UpdateRules.cs: no network, no WPF, no config or log access, nothing is downloaded or run. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\UltimateBackBinds\Core\UpdateRules.cs" Link="Linked\UpdateRules.cs" />
+  </ItemGroup>
+</Project>

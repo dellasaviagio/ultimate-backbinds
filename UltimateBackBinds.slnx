@@ -10,5 +10,7 @@
     <Project Path="tools/LocalizationCheck/LocalizationCheck.csproj" />
     <Project Path="tools/MouseModeCheck/MouseModeCheck.csproj" />
     <Project Path="tools/ProfileSwitchCheck/ProfileSwitchCheck.csproj" />
+    <Project Path="tools/ShortcutRecorderCheck/ShortcutRecorderCheck.csproj" />
+    <Project Path="tools/UpdateCheck/UpdateCheck.csproj" />
   </Folder>
 </Solution>

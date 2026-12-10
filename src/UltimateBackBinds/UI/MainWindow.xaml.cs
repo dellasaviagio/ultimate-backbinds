@@ -83,11 +83,13 @@ public partial class MainWindow : Window
         _app.Combo.RecordingFinished += (session, combo) => Dispatcher.BeginInvoke(() => OnComboRecordingFinished(session, combo));
         _app.Remap.StatusChanged += () => Dispatcher.BeginInvoke(UpdateRemapStatus);
         _app.MouseMode.ActiveChanged += _ => Dispatcher.BeginInvoke(UpdateMouseModeStatus);
+        _app.Updates.StateChanged += () => Dispatcher.BeginInvoke(RefreshUpdateStatus);
         RefreshProfiles();
         UpdateMouseModeStatus();
         UpdateStatus(_app.Reader.State, _app.Reader.Info);
         UpdateOfficialWarning();
         UpdateRemapStatus();
+        RefreshUpdateStatus();
     }
 
     // ------------------------------------------------------------------ window lifecycle
@@ -1019,6 +1021,8 @@ public partial class MainWindow : Window
         NotifyProfileSwitchCheck.IsChecked = _app.Config.NotifyProfileSwitch;
         MuteNotificationsCheck.IsChecked = _app.Config.MuteNotifications;
         UpdateNotificationChecks();
+        CheckForUpdatesCheck.IsChecked = _app.Config.CheckForUpdates;
+        RefreshUpdateStatus();
         CancelComboRecording(showMessage: false);
         ComboStatus.Visibility = Visibility.Collapsed;
         UpdateComboText();
@@ -1282,6 +1286,81 @@ public partial class MainWindow : Window
         if (_loading) return;
         UpdateNotificationChecks();
         _app.SetMuteNotifications(MuteNotificationsCheck.IsChecked == true);
+    }
+
+    // ---------------- updates (spec §3 Updates)
+
+    /// <summary>Newer version whose banner the user closed; shown again at the next start, for a newer
+    /// version, or after "Procurar agora".</summary>
+    private ReleaseVersion? _dismissedUpdate;
+
+    private void CheckForUpdatesCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _app.SetCheckForUpdates(CheckForUpdatesCheck.IsChecked == true);
+    }
+
+    private void CheckNowButton_Click(object sender, RoutedEventArgs e)
+    {
+        _dismissedUpdate = null;
+        var updates = _app.Updates;
+        Task.Run(() => updates.CheckAsync(manual: true));
+    }
+
+    private void UpdateInstallButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Disabled at once (a double click must not queue a second install); the next state change
+        // re-enables it when the update fails or the installer closes without updating.
+        UpdateInstallButton.IsEnabled = false;
+        var updates = _app.Updates;
+        Task.Run(updates.InstallAsync);
+    }
+
+    private void UpdatePageButton_Click(object sender, RoutedEventArgs e) =>
+        ProjectLinks.OpenReleasePage(_app.Updates.State.Release?.PageUrl);
+
+    private void UpdateDismissButton_Click(object sender, RoutedEventArgs e)
+    {
+        _dismissedUpdate = _app.Updates.State.Release?.Version;
+        RefreshUpdateStatus();
+    }
+
+    /// <summary>The Settings line ("Versão 0.8.2 · Você está na versão mais recente") and the home banner,
+    /// as described by <see cref="UpdateRules.Describe"/>.</summary>
+    private void RefreshUpdateStatus()
+    {
+        var updates = _app.Updates;
+        var state = updates.State;
+        var view = updates.Describe(_dismissedUpdate);
+        var release = state.Release;
+        var current = updates.CurrentVersion.ToString();
+        var version = release?.Version.ToString() ?? "";
+
+        UpdateStatusText.Text = view.StatusKey == null
+            ? Localizer.Format("Update.CurrentVersion", current)
+            : Localizer.Format("Update.StatusLine", current, Localizer.Format(view.StatusKey, version));
+        CheckNowButton.IsEnabled = view.CheckNowEnabled;
+
+        if (!view.ShowBanner || release == null)
+        {
+            UpdateBanner.Visibility = Visibility.Collapsed;
+            return;
+        }
+        UpdateBannerTitle.Text = Localizer.Format("Update.Available", version);
+        UpdateBannerDetail.Text = view.DetailKey == null ? "" : Localizer.Format(view.DetailKey, state.DownloadPercent ?? 0);
+        UpdateBannerDetail.Visibility = view.DetailKey == null ? Visibility.Collapsed : Visibility.Visible;
+        UpdateBannerDetail.SetResourceReference(TextBlock.ForegroundProperty, view.DetailIsWarning ? "Warn" : "Muted");
+
+        UpdateProgress.Visibility = view.ShowProgress ? Visibility.Visible : Visibility.Collapsed;
+        UpdateProgress.IsIndeterminate = view.ProgressIndeterminate;
+        UpdateProgress.Value = state.DownloadPercent ?? 0;
+
+        UpdateInstallButton.Visibility = view.ShowInstall ? Visibility.Visible : Visibility.Collapsed;
+        UpdateInstallButton.IsEnabled = view.InstallEnabled;
+        AutomationProperties.SetName(UpdateInstallButton, Localizer.Format("Update.InstallName", version));
+        UpdatePageButton.Visibility = view.ShowPage ? Visibility.Visible : Visibility.Collapsed;
+        UpdateDismissButton.Visibility = view.ShowDismiss ? Visibility.Visible : Visibility.Collapsed;
+        UpdateBanner.Visibility = Visibility.Visible;
     }
 
     /// <summary>The individual notification choices do not apply while everything is muted.</summary>

@@ -187,6 +187,11 @@ public sealed class AppConfig
     /// Takes effect at the next start.</summary>
     public string Language { get; set; } = LanguageSetting.System;
 
+    /// <summary>"Procurar atualizações automaticamente": ask GitHub for the latest release ~30 s after
+    /// start and every 24 h (default on; missing in older files → on). Machine-local: not carried by a
+    /// config import, so an imported copy never turns network access back on.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
     [JsonIgnore]
     public Profile ActiveProfile => Profiles.FirstOrDefault(p => p.Id == ActiveProfileId) ?? Profiles[0];
 
@@ -470,7 +475,8 @@ public sealed class AppConfig
     /// <summary>
     /// Takes profiles (with their programs) and preferences (the language included) from an imported
     /// configuration.
-    /// "Executar como administrador" is machine-local and never imported; the imported active profile
+    /// "Executar como administrador" and "Procurar atualizações automaticamente" are machine-local and
+    /// never imported; the imported active profile
     /// is a manual choice, so no automatic state is kept.
     /// </summary>
     public void ReplaceWith(AppConfig imported)

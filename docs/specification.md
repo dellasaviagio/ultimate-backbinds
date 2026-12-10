@@ -38,9 +38,16 @@ to it when the cable is plugged in), so it is covered by the v0.1–v0.4 path. I
 Bluetooth there is no vendor channel: "Botão do controle" cannot be applied (§2).
 
 **Supported scope (v0.8, user decision 2026-12-07).** **Modo mouse**: a profile can turn the analog
-sticks into a mouse (one stick moves the pointer, the other scrolls; A/B click), in every connection
+sticks into a mouse (one stick moves the pointer, the other scrolls; A/B click; since 0.8.2 clicking
+the scroll stick is the middle click), in every connection
 mode. The sticks are read from the data the app already receives (read-only, probe 2026-12-07); nothing
 new is sent to or written to the controller.
+
+**Updates (0.8.2, user decisions 2026-12-10).** The app checks GitHub Releases for a newer version
+(on by default, can be turned off) and, when installed, updates in one click after the user asks
+(download, SHA-256 verification, silent installer with one UAC prompt). This is the only network
+access of the app; nothing about the user or the machine is sent beyond what any web request
+reveals (the IP address). Never updates without a click.
 
 **Out of scope until explicitly planned.** Battery level, other controllers, controller macros, keyboard/mouse macros, stick-direction targets,
 firmware updates (localisation is planned: §2 Language).
@@ -137,14 +144,18 @@ running as administrator (would replace administrator mode).
   "Perfis" gets a "Modo mouse" section: checkbox "Usar os analógicos como mouse neste perfil" (default
   off); "Analógico do ponteiro": Esquerdo (default) · Direito, with the note that the other stick
   scrolls the page (up/down and sideways); sliders "Velocidade do ponteiro" and "Velocidade da rolagem"
-  (1–10, default 5); the line "A = clique esquerdo · B = clique direito (segure para arrastar)"; and the
+  (1–10, default 5); the line "A = clique esquerdo · B = clique direito (segure para arrastar) · apertar
+  o analógico de rolagem = clique do meio"; and the
   warning (Warn colour) "Os jogos também recebem os analógicos e os botões A e B. Use o modo mouse num
   perfil para a área de trabalho e troque de perfil antes de jogar — automaticamente pelo programa ou
   pela combinação do controle." The controls below the checkbox are disabled while it is off. Every
   change is saved immediately. Mouse mode is **active** while the active profile has it on, the
   controller is connected (any mode), "Pausar atalhos" is off and no combination is being recorded; it
   also works over our own window (so the app can be used with the controller). A and B press and
-  release the left/right mouse button like the real button (hold to drag); an extra set to "Botão do
+  release the left/right mouse button like the real button (hold to drag); pressing the stick that
+  scrolls (L3 or R3, user request 2026-12-08) presses and releases the middle button the same way
+  (click, open in a new tab, autoscroll while held); clicking the pointer stick does nothing in mouse
+  mode. An extra set to "Botão do
   controle" with A or B as target clicks too (the controller reports the target). While active, the
   status detail ends with "· Modo mouse". "Duplicar" copies the setting; a configuration copy carries it.
 - **Not connected:** while the controller is not connected the whole window shows only a connection
@@ -164,8 +175,27 @@ running as administrator (would replace administrator mode).
 - **Settings:** Atalhos (Pausar atalhos; "Desvincular todos os botões do perfil", with confirmation,
   clears the active profile only), Tema (Seguir o sistema · Claro · Escuro; default system, follows
   Windows changes live), Geral (Iniciar com o Windows, Fechar para a bandeja do sistema, connection
-  notifications, profile-switch notifications, mute all notifications), Cópia da configuração (below), Administrador ("Executar como administrador" with a
-  two-line explanation), version.
+  notifications, profile-switch notifications, mute all notifications, "Procurar atualizações
+  automaticamente" — below), Cópia da configuração (below), Administrador ("Executar como administrador"
+  with a two-line explanation), version.
+- **Updates (0.8.2, user decisions 2026-12-10: notify + one click; check on by default; ships in 0.8.2):**
+  Settings → Geral has the checkbox "Procurar atualizações automaticamente" (default on; its tooltip
+  says that only GitHub is contacted to read the latest version number and that nothing personal is
+  sent), a status line with the current version and the result ("Você está na versão mais recente",
+  "Versão X disponível", "Falha ao procurar atualizações") and "Procurar agora" (works even with the
+  setting off; it also brings back a dismissed banner). The setting is machine-local: a configuration
+  copy does not carry it (like "Executar como administrador"), so an import never turns network access
+  on. When a newer version is known the window's top row (every screen, beside the official-software
+  warning) shows a banner "Versão X disponível" with
+  "Atualizar" (installed copy) or "Abrir página da versão" (portable copy or no verifiable installer)
+  and a dismiss button (hidden until the next start or a newer version); progress (download,
+  verification) and errors ("Falha na verificação do download", "O instalador foi fechado sem atualizar") appear in the
+  banner. The tray shows one notification per new version per session (respecting "Silenciar
+  notificações"). After a failed attempt the banner also offers "Abrir página da versão". "Atualizar"
+  closes nothing itself (it is disabled while a check is running): the installer closes the app and reopens it on the
+  new version; declining the UAC prompt (or cancelling setup) leaves the app running with "O instalador
+  foi fechado sem atualizar" and "Atualizar" available again. A second click while an update is
+  running does nothing.
 - **Settings → Cópia da configuração (user request 2026-12-01):** "Salvar cópia…" writes the whole
   configuration (same JSON as `config.json`) to a file chosen in a Save dialog (default
   `UltimateBackBinds-config-<date>.json`). "Carregar cópia…" opens a file, refuses files over 1 MB,
@@ -222,8 +252,13 @@ running as administrator (would replace administrator mode).
   shows when the backup was taken. Disabled when no backup exists. One line explains that the official
   app's Reset is the last resort.
 - **Shortcut capture:** modal dialog "Pressione a combinação agora…"; shows the combination live;
-  records when keys are released; **Esc always cancels** (also "Cancelar"); "Usar Esc" records Esc
-  together with any held modifiers; modifier-only combos allowed; no countdown. While open, keys are
+  records on the first key released; **any keys combine** (user request 2026-12-08: B + C, F11 + F12,
+  Ctrl + K + C — not only modifiers plus one key): modifiers first (Ctrl, Shift, Alt, Win), then every
+  other key in the order it was pressed; the hint line gives these examples; **Esc always cancels**
+  (also "Cancelar"); "Usar Esc" records Esc together with the keys being held; modifier-only combos
+  allowed; no countdown. The combination ends at the first release (releasing Ctrl first in Ctrl + K + C
+  records Ctrl + K); in the fallback without the hook, Print Screen is added like any other key. The
+  rules are `Core/ShortcutRecorder` (offline: `tools/ShortcutRecorderCheck`). While open, keys are
   captured system-wide so Win, Win+Tab, Alt+Tab etc. are recorded instead of executed (Ctrl+Alt+Del and
   Win+L cannot be captured). While the capture window is not focused, capturing pauses (keys are not
   swallowed and the partial combination is cleared); it resumes when the window is focused again.
@@ -362,7 +397,9 @@ running as administrator (would replace administrator mode).
     accumulator reaches ±30 units (the remainder is kept). Accumulators are cleared when the stick
     returns to the dead zone and when mouse mode stops.
   - *Clicks:* edges of A (`0x2000`) and B (`0x1000`) in the published mask → left/right button down on
-    press and up on release, tracked by the mouse mode itself (not by the bindings and not suppressed
+    press and up on release; the click bit of the scroll stick (R3 `0x4` with the pointer on the left
+    stick, L3 `0x2` with it on the right; same bits on both device paths) → middle button, likewise.
+    Switching the pointer stick while the middle button is held releases it once. Clicks are tracked by the mouse mode itself (not by the bindings and not suppressed
     while our window is focused). Whenever mouse mode stops (profile switch to a profile without it,
     pause, disconnect, combination recording, setting turned off, exit) it releases any button it holds
     and stops moving; after exit no input is sent. The combination detector and the bindings see the
@@ -539,6 +576,44 @@ running as administrator (would replace administrator mode).
   Only a JSON parse error starts fresh, after a timestamped `config.json.bad-<date>` copy. Every save
   keeps the previous version as `config.json.bak`; if `config.json` is missing but a valid `.tmp` or
   `.bak` exists (interrupted save), it is restored. Each binding change is logged by button and action type (never the typed text).
+- **Updates (`Core/UpdateRules` pure, `Core/UpdateChecker`; 0.8.2):** the only network access.
+  Check: `GET https://api.github.com/repos/dellasaviagio/ultimate-backbinds/releases/latest` over HTTPS
+  with `User-Agent: UltimateBackBinds/<version>` and no token, cookie, identifier or query string; ~30 s
+  after start and every 24 h while `CheckForUpdates` is on, or on demand; 15 s timeout; failures are
+  logged and silent except on demand; the API request follows no redirect. A release counts only if
+  `draft` and `prerelease` are present and false and its tag
+  (`v<major>.<minor>.<patch>`) is numerically greater than the running version. One-click needs the
+  assets `UltimateBackBinds-Setup-<version>.exe` and `SHA256SUMS.txt` with download URLs under
+  `https://github.com/dellasaviagio/ultimate-backbinds/releases/download/` ending in `/<asset name>`
+  (no query or fragment), a listed installer size ≤ 300 MB and a `SHA256SUMS.txt` with no malformed or
+  conflicting line (otherwise page only); download redirects are followed
+  manually (max 5), HTTPS only, hosts `github.com`, `objects.githubusercontent.com`,
+  `release-assets.githubusercontent.com`; size caps 64 KB (sums) and 300 MB (installer), 5 min timeout.
+  Installed copy = the running exe is in `%ProgramFiles%\Ultimate BackBinds\` (otherwise only the
+  release page under `https://github.com/dellasaviagio/ultimate-backbinds/releases/` is offered, opened
+  through the Run path, de-elevated in administrator mode; the part after the prefix may only contain
+  `[A-Za-z0-9._~/-]`, so the cmd fallback of the Run path can never see shell characters). Where the
+  installer is saved depends on elevation (review 2026-12-10, finding B1/M1): **elevated** (administrator
+  mode) → a new random folder under `<install dir>\updates\` in Program Files (writable by
+  administrators only, so no user-level process can plant links or swap files; the uninstaller deletes
+  `{app}\updates`), and `%LOCALAPPDATA%` is never touched; **not elevated** → a new random folder under
+  `%LOCALAPPDATA%\UltimateBackBinds\updates\` (cleaned at start and after an attempt). The file is
+  reopened with read-only sharing; its final path (`GetFinalPathNameByHandle`) must equal the expected
+  path and neither it nor any folder from the updates root down may be a reparse point; the handle stays
+  open while the SHA-256 is compared with the `SHA256SUMS.txt` line (one leading UTF-8 BOM ignored) and
+  while the installer starts. Any mismatch deletes it and runs nothing. It is started with `/SILENT
+  /SUPPRESSMSGBOXES /NORESTART` and **without** `runas` (finding M2): not elevated, Inno Setup raises its
+  own UAC prompt and reopens the app as the original, unelevated user; elevated, it starts without a
+  prompt and the app reopens elevated, as administrator mode wants. The app watches the installer
+  process: if it exits while the app is still running (UAC declined, setup cancelled or failed), the
+  banner says the installer closed without updating and offers "Atualizar" and the release page again.
+  Residual risks: the hash file comes from the same release, so it proves integrity, not authorship (no
+  code signing yet); not elevated, a same-user process could swap the file before Inno Setup reads it,
+  but that crosses no privilege boundary (the UAC prompt shows the file actually run); once the
+  installer closes the app, the held handle is released and Inno Setup relies on its own internal
+  checksums; when `%LOCALAPPDATA%` is reached through a junction or symbolic link (moved AppData), the
+  final-path check always fails, so one-click is refused ("Falha na verificação do download") and only
+  the release page works (fails safe).
 - **Process model:** single instance (`Core/SingleInstance`: named mutex `UltimateBackBinds.SingleInstance`
   and auto-reset event `UltimateBackBinds.ShowWindow`, created with the explicit security descriptor
   `D:(A;;GA;;;AU)(A;;GA;;;SY)S:(ML;;NW;;;ME)` so normal and elevated instances can reach each other;
@@ -590,7 +665,8 @@ running as administrator (would replace administrator mode).
   "CloseToTray": true,
   "Theme": "System | Light | Dark",
   "NotifyConnection": true,
-  "RunElevated": false
+  "RunElevated": false,
+  "CheckForUpdates": true
 }
 ```
 Settings added in v0.2/v0.3 are optional; missing values take the defaults (`true`, `System`, `true`,
@@ -599,7 +675,8 @@ Settings added in v0.2/v0.3 are optional; missing values take the defaults (`tru
 entries dropped, a name kept only in the first profile that lists it, always empty for "Padrão"),
 `AutoSwitchByProgram` (default `true`), `ProfileSwitchCombo` (u32 readKeys mask, `0` = off; masks with
 fewer than 2 known button bits are treated as `0`), `NotifyProfileSwitch` (default `true`),
-`MuteNotifications` (default `false`; carried by config import) and
+`MuteNotifications` (default `false`; carried by config import), `CheckForUpdates` (0.8.2, default
+`true`; missing → `true`; machine-local, not carried by config import) and
 `Language` (default `"System"`; unknown values → `"System"`; carried by config import) and
 `AutoReturnProfileId` — set while an automatic profile is active (the profile to go back to). An
 automatic activation is never the saved starting point: at start, a non-null `AutoReturnProfileId`
@@ -619,7 +696,9 @@ An import keeps the replaced file as `config.json.pre-import-<timestamp>.bak` (n
 copying it over `config.json` undoes the import.
 **Rollback to v0.2:** v0.2 does not understand profiles and would start empty; copy
 `config.json.v02.bak` over `config.json` before running v0.2.
-`Keys` are virtual-key codes, modifiers first in the order Ctrl (0x11), Shift (0x10), Alt (0x12), Win (0x5B).
+`Keys` are virtual-key codes, modifiers first in the order Ctrl (0x11), Shift (0x10), Alt (0x12), Win (0x5B),
+then the other keys in press order (since 0.8.2 any number of them; earlier versions send such a list
+as it is). Keys are pressed in list order and released in reverse.
 `MouseMode` (v0.8, optional per profile): missing or null → off with the defaults (Left, 5, 5); speeds
 are clamped to 1–10 and an unknown stick name becomes `Left`; copied by "Duplicar". Earlier versions
 ignore the unknown member (System.Text.Json default) and drop it if they save.
@@ -640,7 +719,9 @@ lose the v0.4 remaps.
   folder build `dist/win-x64-installer-files/` (single-file exe with the native WPF libraries beside it,
   `IncludeNativeLibrariesForSelfExtract=false`); (3) when Inno Setup 6 is installed (build tool only,
   `winget install JRSoftware.InnoSetup`), the installer `dist/UltimateBackBinds-Setup-<version>.exe`
-  from `installer/UltimateBackBinds.iss`. Every build carries `LICENSE` and
+  from `installer/UltimateBackBinds.iss`; (4) `dist/SHA256SUMS.txt` (sha256sum format, LF: the
+  Setup exe and the zip), uploaded with them to every GitHub release (the in-app update needs it).
+  Every build carries `LICENSE` and
   `THIRD-PARTY-NOTICES.md` (the zip, the portable folder and the installed folder).
   `dist/`, `bin/`, `obj/` are never committed.
 - **License (user decision 2026-12-07):** MIT, "Copyright (c) 2026 dellasaviagio" (`LICENSE`).
@@ -677,7 +758,9 @@ lose the v0.4 remaps.
   `.gitignore`. Agent workflow records, internal docs and `evidence/` stay local (`.gitignore`).
   `ControllerLayoutCheck` and `GamepadReportCheck` report SKIPPED for their evidence-based parts
   when `evidence/` is absent (public checkout); with it present a missing file still fails.
-  Releases carry the Setup exe and the portable zip, with SHA-256 hashes and VirusTotal links.
+  Releases carry the Setup exe, the portable zip and `SHA256SUMS.txt`, with SHA-256 hashes and
+  VirusTotal links in the notes. Release tags are `v<major>.<minor>.<patch>` (the update check
+  depends on it).
 - **Naming:** user-facing strings come from the localisation tables (Portuguese is the reference
   language); code, comments and identifiers in English; log messages stay in Portuguese.
 - **Manual validation (no automated tests yet):** with the controller on (dongle, XInput, extras "N"),
@@ -708,7 +791,9 @@ lose the v0.4 remaps.
 - **Mouse mode validation (v0.8):** in a profile with "Modo mouse" on, over the dongle (XInput) and
   over Bluetooth: the chosen stick moves the pointer in the right directions, slowly when tilted a
   little and fast at full tilt, and stays still when released; the other stick scrolls a long page up/
-  down and a wide one sideways; A clicks and A held drags a window; B opens a context menu; the speeds
+  down and a wide one sideways; A clicks and A held drags a window; B opens a context menu; pressing
+  the scroll stick middle-clicks (a link opens in a new tab; held in a browser it autoscrolls) and the
+  pointer stick's click does nothing; the speeds
   change the feel; switching to a profile without it (manually, by program and by the combination)
   stops it at once, also while A is held (the button is released); "Pausar atalhos" stops it; the status
   shows "· Modo mouse"; switching the pointer stick swaps the roles; over Bluetooth a stick held at
@@ -723,3 +808,18 @@ lose the v0.4 remaps.
   the next profile once per hold; a different/extra button pressed does not fire. Offline:
   `tools/ProfileSwitchCheck` (pure rules: automatic/return/manual override, combo exact match, timing,
   normalization) must print ALL PASS.
+- **Shortcut capture validation (0.8.2):** record B + C, F11 + F12 and Ctrl + K + C (shown live and saved
+  in that order, modifiers first); "Testar" and the extra button send them (e.g. in a text field B + C
+  types "bc"; held in "Manter", the last key auto-repeats); Ctrl + C, just Shift, Win + Tab and "Usar
+  Esc" still record as before; Esc cancels with keys held. Offline: `tools/ShortcutRecorderCheck` must
+  print ALL PASS.
+- **Update validation (0.8.2):** offline `tools/UpdateCheck` (release JSON, version order, URL and host
+  allow-lists, `SHA256SUMS.txt` parsing, install kind) must print ALL PASS. With the setting on, the log
+  shows one check after start; with it off, none until "Procurar agora". With a newer release published
+  (needs the next release after 0.8.2, or a test against a published one): installed copy → banner →
+  "Atualizar" → download, verification, one UAC prompt, silent install, app reopens on the new
+  version with its settings, unelevated when administrator mode is off (Task Manager "Elevated" = No)
+  and elevated when it is on; the installer runs and finishes while the app holds its read-only handle;
+  declining UAC leaves it running with "O instalador foi fechado sem atualizar" and allows a retry; a portable
+  copy offers only the release page; offline/no network → no message on the automatic check, a status
+  line on "Procurar agora".

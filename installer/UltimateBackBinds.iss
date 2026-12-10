@@ -72,6 +72,9 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
 Filename: "{app}\{#AppExe}"; Parameters: "--remove-autostart"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveAutostart"; Check: InstalledInProgramFiles
 
 [UninstallDelete]
+; Installers downloaded by the app's one-click update while it ran as administrator (it downloads
+; into this administrators-only folder then; spec §3 Updates). Listed before {app} so it can go.
+Type: filesandordirs; Name: "{app}\updates"
 Type: dirifempty; Name: "{app}"
 
 [Code]

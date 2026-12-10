@@ -44,6 +44,7 @@ public partial class App : Application
     public ProfileSwitcher Switcher { get; private set; } = null!;
     public ControllerComboMonitor Combo { get; private set; } = null!;
     public MouseModeController MouseMode { get; private set; } = null!;
+    public UpdateChecker Updates { get; private set; } = null!;
     private ForegroundWatcher? _foreground;
 
     /// <summary>Name of the running official 8BitDo process, or null.</summary>
@@ -148,6 +149,10 @@ public partial class App : Application
                 _tray?.Notify(Localizer.Get("Notify.ApplyFailedTitle"), Localizer.Get("Remap.LayoutUnsupported"), warning: true);
         });
 
+        // Update check (spec §3 Updates): automatic only while the setting is on; the window shows the state.
+        Updates = new UpdateChecker(() => Config.CheckForUpdates);
+        Updates.StateChanged += () => Dispatcher.BeginInvoke(OnUpdateStateChanged);
+
         _window = new MainWindow(this);
         Engine.IsSuppressed = () => _window.IsActiveCached || CaptureDialog.IsOpen;
 
@@ -186,6 +191,7 @@ public partial class App : Application
         Remap.Start(); // applies the active profile's controller targets once the controller is connected
         MouseMode.Start();
         Reader.Start();
+        Updates.Start();
 
         if (!_instance.ShowRequested.SafeWaitHandle.IsInvalid)
         {
@@ -289,6 +295,28 @@ public partial class App : Application
     {
         Config.NotifyProfileSwitch = enabled;
         Engine.SaveConfig();
+    }
+
+    /// <summary>"Procurar atualizações automaticamente". Turning it on checks at once if nothing was
+    /// checked yet in this session.</summary>
+    public void SetCheckForUpdates(bool enabled)
+    {
+        Config.CheckForUpdates = enabled;
+        Engine.SaveConfig();
+        Log.Write(enabled ? "Procura automática de atualizações ligada." : "Procura automática de atualizações desligada.");
+        if (enabled) Updates.OnAutomaticEnabled();
+    }
+
+    private ReleaseVersion? _announcedUpdate;
+
+    /// <summary>One tray notification per newer version per session (honours "Silenciar notificações").</summary>
+    private void OnUpdateStateChanged()
+    {
+        if (_exiting) return;
+        var state = Updates.State;
+        if (state.Phase != UpdatePhase.Available || state.Release is not { } release || _announcedUpdate == release.Version) return;
+        _announcedUpdate = release.Version;
+        _tray?.Notify(Localizer.Get("Notify.UpdateAvailableTitle"), Localizer.Format("Notify.UpdateAvailableText", release.Version.ToString()));
     }
 
     public void SetMuteNotifications(bool muted)
@@ -536,6 +564,7 @@ public partial class App : Application
         _officialTimer.Stop();
         _disconnectTimer.Stop();
         _profileNoticeTimer.Stop();
+        Updates?.Dispose(); // cancels a check or download; closes a verified installer's handle
         _window?.FlushPendingMouseModeSave(); // a slider change still waiting for its delayed save
         MouseMode.Dispose(); // releases a held click; no mouse-mode input after this
         Switcher.Dispose(); // no automatic switch while exiting (the remembered profile stays saved)

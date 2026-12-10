@@ -10,7 +10,9 @@
     - win-x64-installer-files\: the folder build used by the installer (exe plus the native WPF
       libraries side by side, so nothing is extracted to the user's temp folder);
     - UltimateBackBinds-Setup-<version>.exe: the installer (Program Files), when Inno Setup 6 is
-      installed (winget install JRSoftware.InnoSetup); otherwise this step is skipped with a note.
+      installed (winget install JRSoftware.InnoSetup); otherwise this step is skipped with a note;
+    - SHA256SUMS.txt: sha256sum-style lines (LF) for the installer and the zip, uploaded with them to
+      the GitHub release; the app's one-click update refuses an installer without a matching line.
 
   Requires the .NET 10 SDK on the build machine:  winget install Microsoft.DotNet.SDK.10
 
@@ -66,6 +68,17 @@ $exe = Get-Item (Join-Path $out "UltimateBackBinds.exe")
 "Zip   {0}" -f $zip
 "Files {0}" -f $installerFiles
 
+# dist\SHA256SUMS.txt: "<lowercase hex>  <file name>" per line, LF, no BOM (sha256sum format).
+function Write-Checksums([string[]]$files) {
+    $lines = foreach ($file in $files) {
+        $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
+        "{0}  {1}" -f $hash, (Split-Path -Leaf $file)
+    }
+    $sums = Join-Path $root "dist\SHA256SUMS.txt"
+    [System.IO.File]::WriteAllText($sums, (($lines -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding $false))
+    "Sums  {0}" -f $sums
+}
+
 $iscc = @(
     (Get-Command iscc.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source),
     (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),
@@ -75,6 +88,7 @@ $iscc = @(
 
 if (-not $iscc) {
     "Setup skipped: Inno Setup 6 not found (winget install JRSoftware.InnoSetup)."
+    Write-Checksums @($zip)
     return
 }
 Get-ChildItem (Join-Path $root "dist") -Filter "UltimateBackBinds-Setup-*.exe" | Remove-Item -Force
@@ -82,3 +96,4 @@ Get-ChildItem (Join-Path $root "dist") -Filter "UltimateBackBinds-Setup-*.exe" |
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed ($LASTEXITCODE)" }
 $setup = Get-Item (Join-Path $root "dist\UltimateBackBinds-Setup-$version.exe")
 "Setup {0} ({1:N1} MB)" -f $setup.FullName, ($setup.Length / 1MB)
+Write-Checksums @($setup.FullName, $zip)

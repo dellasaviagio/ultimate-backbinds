@@ -238,7 +238,12 @@ public sealed class SystemMouseModeOutput : IMouseModeOutput
 
     public void Motion(int dx, int dy, int wheel, int horizontalWheel) => InputSender.MouseMotion(dx, dy, wheel, horizontalWheel);
 
-    private static MouseAction ToAction(MouseModeButton button) => button == MouseModeButton.Right ? MouseAction.Right : MouseAction.Left;
+    private static MouseAction ToAction(MouseModeButton button) => button switch
+    {
+        MouseModeButton.Right => MouseAction.Right,
+        MouseModeButton.Middle => MouseAction.Middle,
+        _ => MouseAction.Left,
+    };
 }
 
 /// <summary>Human-readable names for virtual-key codes: localised names for the arrows, Page Up/Down,

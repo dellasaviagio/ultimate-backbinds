@@ -53,6 +53,8 @@ internal static class EnglishStrings
         ("Notify.DisconnectedText", "Shortcuts will work again when the controller reconnects."),
         ("Notify.OfficialSoftwareTitle", "8BitDo software is open"),
         ("Notify.OfficialSoftwareText", "Close it while using Ultimate BackBinds: both use the same dongle channel."),
+        ("Notify.UpdateAvailableTitle", "Update available"),
+        ("Notify.UpdateAvailableText", "New version {0} available — open the app to update."),
 
         // ---------------- home screen
         ("Home.OfficialSoftwareBanner", "The official 8BitDo software is open. Close it while using Ultimate BackBinds: both use the same dongle channel and can interfere with each other. While it's open, nothing is written to the controller; the controller buttons are applied when it closes."),
@@ -174,11 +176,11 @@ internal static class EnglishStrings
 
         // ---------------- shortcut capture
         ("Capture.Prompt", "Press the key combination now…"),
-        ("Capture.ReleaseHint", "Recorded when you release the keys. Esc cancels."),
+        ("Capture.ReleaseHint", "Any combination works, like Ctrl + C, B + C or F11 + F12: hold the keys together; it is recorded when you release the first one. Esc cancels."),
         ("Capture.SystemHint", "Combinations like Win, Win + Tab and Alt + Tab are recorded without triggering. Ctrl + Alt + Del and Win + L can't be recorded."),
         ("Capture.FallbackHint", "System shortcuts (like Win + Tab) may trigger while recording."),
         ("Capture.UseEsc", "Use Esc"),
-        ("Capture.UseEscTooltip", "Records the Esc key (together with Ctrl, Shift, Alt or Win, if held)."),
+        ("Capture.UseEscTooltip", "Records the Esc key (together with any keys being held)."),
 
         // ---------------- profiles view
         ("Profiles.Title", "Profiles"),
@@ -255,7 +257,7 @@ internal static class EnglishStrings
         ("MouseMode.ScrollStickHint", "The other stick scrolls the page (up/down and sideways)."),
         ("MouseMode.PointerSpeed", "Pointer speed"),
         ("MouseMode.ScrollSpeed", "Scroll speed"),
-        ("MouseMode.Buttons", "A = left click · B = right click (hold to drag)"),
+        ("MouseMode.Buttons", "A = left click · B = right click (hold to drag) · press the scroll stick = middle click"),
         ("MouseMode.GamesWarning", "Games also receive the analog sticks and the A and B buttons. Use mouse mode in a desktop profile and switch profiles before playing — automatically by program or with the controller combination."),
 
         // ---------------- settings
@@ -289,6 +291,10 @@ internal static class EnglishStrings
         ("Settings.AutoSwitch", "Switch profiles automatically based on the program in focus"),
         ("Settings.NotifyProfileSwitch", "Notify when the profile switches automatically or via the controller"),
         ("Settings.MuteNotifications", "Mute all app notifications"),
+        ("Settings.CheckForUpdates", "Check for updates automatically"),
+        ("Settings.CheckForUpdatesTooltip", "About 30 seconds after start and then once a day, the app asks only GitHub (api.github.com) for the latest published version and reads just the version number. Nothing personal is sent beyond what any internet request carries (your IP address)."),
+        ("Settings.CheckNow", "Check now"),
+        ("Settings.CheckNowName", "Check now (updates)"),
         ("Settings.ComboSection", "Switch profiles with the controller"),
         ("Settings.ComboOff", "Off"),
         ("Settings.RecordCombo", "Record combination"),
@@ -373,5 +379,30 @@ internal static class EnglishStrings
         ("Settings.About", "About"),
         ("Settings.SupportText", "Enjoying Ultimate BackBinds? A coffee helps keep development going."),
         ("Settings.Support", "Support on Buy Me a Coffee"),
+
+        // ---------------- updates
+        ("Update.CurrentVersion", "Version {0}"),
+        ("Update.StatusLine", "Version {0} · {1}"),
+        ("Update.Checking", "Checking for updates…"),
+        ("Update.UpToDate", "You're on the latest version"),
+        ("Update.CheckFailed", "Couldn't check for updates"),
+        ("Update.Available", "Version {0} available"),
+        ("Update.Install", "Update"),
+        ("Update.InstallName", "Update to version {0}"),
+        ("Update.OpenPage", "Open release page"),
+        ("Update.DismissName", "Hide update notice"),
+        ("Update.ProgressName", "Update progress"),
+        ("Update.Downloading", "Downloading the update… {0}%"),
+        ("Update.DownloadingNoSize", "Downloading the update…"),
+        ("Update.Verifying", "Verifying the download…"),
+        ("Update.Starting", "Opening the installer… (Windows may ask for confirmation)"),
+        ("Update.Started", "Installer opened. The app closes and comes back on the new version by itself."),
+        ("Update.DownloadFailed", "Couldn't download the update. Try again later."),
+        ("Update.VerificationFailed", "Download verification failed. Nothing was installed."),
+        ("Update.Cancelled", "Update cancelled."),
+        ("Update.LaunchFailed", "Couldn't open the installer. Nothing was installed."),
+        ("Update.InstallerClosed", "The installer was closed without updating."),
+        ("Update.PortableHint", "This copy wasn't installed with the installer: download the new version from the page."),
+        ("Update.PageOnlyHint", "This version has no verifiable installer: download it from the page."),
     };
 }

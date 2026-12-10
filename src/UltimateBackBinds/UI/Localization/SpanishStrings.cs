@@ -54,6 +54,8 @@ internal static class SpanishStrings
         ("Notify.DisconnectedText", "Los atajos volverán a funcionar cuando el control se reconecte."),
         ("Notify.OfficialSoftwareTitle", "Software de 8BitDo abierto"),
         ("Notify.OfficialSoftwareText", "Ciérralo mientras usas Ultimate BackBinds: los dos usan el mismo canal del dongle."),
+        ("Notify.UpdateAvailableTitle", "Actualización disponible"),
+        ("Notify.UpdateAvailableText", "Nueva versión {0} disponible — abre la app para actualizar."),
 
         // ---------------- home screen
         ("Home.OfficialSoftwareBanner", "El software oficial de 8BitDo está abierto. Ciérralo mientras usas Ultimate BackBinds: los dos usan el mismo canal del dongle y pueden interferir entre sí. Mientras esté abierto, no se graba nada en el control; los botones del control se aplican cuando se cierre."),
@@ -175,11 +177,11 @@ internal static class SpanishStrings
 
         // ---------------- shortcut capture
         ("Capture.Prompt", "Presiona la combinación ahora…"),
-        ("Capture.ReleaseHint", "Se graba cuando sueltas las teclas. Esc cancela."),
+        ("Capture.ReleaseHint", "Vale cualquier combinación, como Ctrl + C, B + C o F11 + F12: mantén las teclas juntas; se graba cuando sueltas la primera. Esc cancela."),
         ("Capture.SystemHint", "Combinaciones como Win, Win + Tab y Alt + Tab se graban sin activarse. Ctrl + Alt + Supr y Win + L no se pueden grabar."),
         ("Capture.FallbackHint", "Los atajos del sistema (como Win + Tab) pueden activarse durante la grabación."),
         ("Capture.UseEsc", "Usar Esc"),
-        ("Capture.UseEscTooltip", "Graba la tecla Esc (junto con Ctrl, Shift, Alt o Win, si están presionadas)."),
+        ("Capture.UseEscTooltip", "Graba la tecla Esc (junto con las teclas que estén presionadas)."),
 
         // ---------------- profiles view
         ("Profiles.Title", "Perfiles"),
@@ -256,7 +258,7 @@ internal static class SpanishStrings
         ("MouseMode.ScrollStickHint", "El otro analógico desplaza la página (arriba/abajo y a los lados)."),
         ("MouseMode.PointerSpeed", "Velocidad del puntero"),
         ("MouseMode.ScrollSpeed", "Velocidad del desplazamiento"),
-        ("MouseMode.Buttons", "A = clic izquierdo · B = clic derecho (mantén presionado para arrastrar)"),
+        ("MouseMode.Buttons", "A = clic izquierdo · B = clic derecho (mantén presionado para arrastrar) · pulsar el analógico de desplazamiento = clic central"),
         ("MouseMode.GamesWarning", "Los juegos también reciben los analógicos y los botones A y B. Usa el modo mouse en un perfil para el escritorio y cambia de perfil antes de jugar: automáticamente según el programa o con la combinación del control."),
 
         // ---------------- settings
@@ -290,6 +292,10 @@ internal static class SpanishStrings
         ("Settings.AutoSwitch", "Cambiar de perfil automáticamente según el programa en primer plano"),
         ("Settings.NotifyProfileSwitch", "Avisar cuando el perfil cambie solo o con el control"),
         ("Settings.MuteNotifications", "Silenciar todas las notificaciones de la app"),
+        ("Settings.CheckForUpdates", "Buscar actualizaciones automáticamente"),
+        ("Settings.CheckForUpdatesTooltip", "Unos 30 segundos después de iniciar y luego una vez al día, la app consulta solo a GitHub (api.github.com) cuál es la última versión publicada y lee únicamente el número de versión. No se envía nada personal más allá de lo que lleva cualquier acceso a internet (tu dirección IP)."),
+        ("Settings.CheckNow", "Buscar ahora"),
+        ("Settings.CheckNowName", "Buscar ahora (actualizaciones)"),
         ("Settings.ComboSection", "Cambiar de perfil con el control"),
         ("Settings.ComboOff", "Desactivado"),
         ("Settings.RecordCombo", "Grabar combinación"),
@@ -374,5 +380,30 @@ internal static class SpanishStrings
         ("Settings.About", "Acerca de"),
         ("Settings.SupportText", "¿Te gusta Ultimate BackBinds? Un café ayuda a mantener el desarrollo."),
         ("Settings.Support", "Apoyar en Buy Me a Coffee"),
+
+        // ---------------- updates
+        ("Update.CurrentVersion", "Versión {0}"),
+        ("Update.StatusLine", "Versión {0} · {1}"),
+        ("Update.Checking", "Buscando actualizaciones…"),
+        ("Update.UpToDate", "Tienes la versión más reciente"),
+        ("Update.CheckFailed", "No se pudo buscar actualizaciones"),
+        ("Update.Available", "Versión {0} disponible"),
+        ("Update.Install", "Actualizar"),
+        ("Update.InstallName", "Actualizar a la versión {0}"),
+        ("Update.OpenPage", "Abrir página de la versión"),
+        ("Update.DismissName", "Ocultar aviso de actualización"),
+        ("Update.ProgressName", "Progreso de la actualización"),
+        ("Update.Downloading", "Descargando la actualización… {0}%"),
+        ("Update.DownloadingNoSize", "Descargando la actualización…"),
+        ("Update.Verifying", "Verificando la descarga…"),
+        ("Update.Starting", "Abriendo el instalador… (Windows puede pedir confirmación)"),
+        ("Update.Started", "Instalador abierto. La app se cierra y vuelve sola en la nueva versión."),
+        ("Update.DownloadFailed", "No se pudo descargar la actualización. Inténtalo de nuevo más tarde."),
+        ("Update.VerificationFailed", "Falló la verificación de la descarga. No se instaló nada."),
+        ("Update.Cancelled", "Actualización cancelada."),
+        ("Update.LaunchFailed", "No se pudo abrir el instalador. No se instaló nada."),
+        ("Update.InstallerClosed", "El instalador se cerró sin actualizar."),
+        ("Update.PortableHint", "Esta copia no se instaló con el instalador: descarga la nueva versión en la página."),
+        ("Update.PageOnlyHint", "Esta versión no tiene un instalador verificable: descárgala en la página."),
     };
 }

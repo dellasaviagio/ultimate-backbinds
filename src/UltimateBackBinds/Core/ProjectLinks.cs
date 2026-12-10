@@ -13,4 +13,15 @@ public static class ProjectLinks
     /// administrator mode the browser still starts as the normal user.
     /// </summary>
     public static void OpenSupportPage() => Task.Run(() => Launcher.Run(SupportUrl, ""));
+
+    /// <summary>
+    /// Opens a release page of the project in the default browser (through <see cref="Launcher"/>, so
+    /// unelevated in administrator mode). Anything that is not a page of the project's releases opens
+    /// the latest-release page instead.
+    /// </summary>
+    public static void OpenReleasePage(string? url)
+    {
+        var page = UpdateRules.IsAllowedReleasePageUrl(url) ? url! : UpdateRules.LatestReleasePageUrl;
+        Task.Run(() => Launcher.Run(page, ""));
+    }
 }

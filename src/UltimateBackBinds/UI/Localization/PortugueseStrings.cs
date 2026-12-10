@@ -56,6 +56,8 @@ internal static class PortugueseStrings
         ("Notify.DisconnectedText", "Os atalhos voltam quando o controle reconectar."),
         ("Notify.OfficialSoftwareTitle", "Software da 8BitDo aberto"),
         ("Notify.OfficialSoftwareText", "Feche-o enquanto usa o Ultimate BackBinds: os dois usam o mesmo canal do dongle."),
+        ("Notify.UpdateAvailableTitle", "Atualização disponível"),
+        ("Notify.UpdateAvailableText", "Nova versão {0} disponível — abra o app para atualizar."),
 
         // ---------------- home screen
         ("Home.OfficialSoftwareBanner", "O software oficial da 8BitDo está aberto. Feche-o enquanto usa o Ultimate BackBinds: os dois usam o mesmo canal do dongle e podem se atrapalhar. Enquanto ele estiver aberto, nada é gravado no controle; os botões do controle são aplicados quando ele fechar."),
@@ -177,11 +179,11 @@ internal static class PortugueseStrings
 
         // ---------------- shortcut capture
         ("Capture.Prompt", "Pressione a combinação agora…"),
-        ("Capture.ReleaseHint", "Grava quando você soltar as teclas. Esc cancela."),
+        ("Capture.ReleaseHint", "Vale qualquer combinação, como Ctrl + C, B + C ou F11 + F12: segure as teclas juntas; grava quando você soltar a primeira. Esc cancela."),
         ("Capture.SystemHint", "Combinações como Win, Win + Tab e Alt + Tab são gravadas sem disparar. Ctrl + Alt + Del e Win + L não podem ser gravadas."),
         ("Capture.FallbackHint", "Atalhos do sistema (como Win + Tab) podem disparar durante a gravação."),
         ("Capture.UseEsc", "Usar Esc"),
-        ("Capture.UseEscTooltip", "Grava a tecla Esc (junto com Ctrl, Shift, Alt ou Win, se estiverem seguros)."),
+        ("Capture.UseEscTooltip", "Grava a tecla Esc (junto com as teclas que estiverem seguras)."),
 
         // ---------------- profiles view
         ("Profiles.Title", "Perfis"),
@@ -258,7 +260,7 @@ internal static class PortugueseStrings
         ("MouseMode.ScrollStickHint", "O outro analógico rola a página (para cima/baixo e para os lados)."),
         ("MouseMode.PointerSpeed", "Velocidade do ponteiro"),
         ("MouseMode.ScrollSpeed", "Velocidade da rolagem"),
-        ("MouseMode.Buttons", "A = clique esquerdo · B = clique direito (segure para arrastar)"),
+        ("MouseMode.Buttons", "A = clique esquerdo · B = clique direito (segure para arrastar) · apertar o analógico de rolagem = clique do meio"),
         ("MouseMode.GamesWarning", "Os jogos também recebem os analógicos e os botões A e B. Use o modo mouse num perfil para a área de trabalho e troque de perfil antes de jogar — automaticamente pelo programa ou pela combinação do controle."),
 
         // ---------------- settings
@@ -292,6 +294,10 @@ internal static class PortugueseStrings
         ("Settings.AutoSwitch", "Trocar de perfil automaticamente pelo programa em foco"),
         ("Settings.NotifyProfileSwitch", "Avisar quando o perfil trocar sozinho ou pelo controle"),
         ("Settings.MuteNotifications", "Silenciar todas as notificações do app"),
+        ("Settings.CheckForUpdates", "Procurar atualizações automaticamente"),
+        ("Settings.CheckForUpdatesTooltip", "Cerca de 30 segundos depois de iniciar e depois uma vez por dia, o app pergunta só ao GitHub (api.github.com) qual é a última versão publicada e lê apenas o número da versão. Nada pessoal é enviado além do que qualquer acesso à internet carrega (o seu endereço IP)."),
+        ("Settings.CheckNow", "Procurar agora"),
+        ("Settings.CheckNowName", "Procurar agora (atualizações)"),
         ("Settings.ComboSection", "Trocar de perfil pelo controle"),
         ("Settings.ComboOff", "Desligado"),
         ("Settings.RecordCombo", "Gravar combinação"),
@@ -376,5 +382,30 @@ internal static class PortugueseStrings
         ("Settings.About", "Sobre"),
         ("Settings.SupportText", "Gostou do Ultimate BackBinds? Um café ajuda a manter o desenvolvimento."),
         ("Settings.Support", "Apoiar no Buy Me a Coffee"),
+
+        // ---------------- updates
+        ("Update.CurrentVersion", "Versão {0}"),
+        ("Update.StatusLine", "Versão {0} · {1}"),
+        ("Update.Checking", "Procurando atualizações…"),
+        ("Update.UpToDate", "Você está na versão mais recente"),
+        ("Update.CheckFailed", "Falha ao procurar atualizações"),
+        ("Update.Available", "Versão {0} disponível"),
+        ("Update.Install", "Atualizar"),
+        ("Update.InstallName", "Atualizar para a versão {0}"),
+        ("Update.OpenPage", "Abrir página da versão"),
+        ("Update.DismissName", "Ocultar aviso de atualização"),
+        ("Update.ProgressName", "Progresso da atualização"),
+        ("Update.Downloading", "Baixando a atualização… {0}%"),
+        ("Update.DownloadingNoSize", "Baixando a atualização…"),
+        ("Update.Verifying", "Verificando o download…"),
+        ("Update.Starting", "Abrindo o instalador… (o Windows pode pedir confirmação)"),
+        ("Update.Started", "Instalador aberto. O app fecha e volta sozinho na nova versão."),
+        ("Update.DownloadFailed", "Falha ao baixar a atualização. Tente de novo mais tarde."),
+        ("Update.VerificationFailed", "Falha na verificação do download. Nada foi instalado."),
+        ("Update.Cancelled", "Atualização cancelada."),
+        ("Update.LaunchFailed", "Não deu para abrir o instalador. Nada foi instalado."),
+        ("Update.InstallerClosed", "O instalador foi fechado sem atualizar."),
+        ("Update.PortableHint", "Esta cópia não foi instalada pelo instalador: baixe a nova versão na página."),
+        ("Update.PageOnlyHint", "Esta versão não tem instalador verificável: baixe-a na página."),
     };
 }

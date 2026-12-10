@@ -49,7 +49,8 @@ Windows, em qualquer programa ou jogo.
 
 - Ícone na bandeja do Windows; janela para configurar; opção de iniciar com o Windows.
 - Para cada botão extra, uma ação:
-  - **Atalho de teclado** (ex.: `Ctrl + Shift + M`, ou só `Shift`), gravado apertando a combinação;
+  - **Atalho de teclado** — quaisquer teclas juntas (ex.: `Ctrl + Shift + M`, `B + C`, `F11 + F12`, ou
+    só `Shift`), gravado apertando a combinação;
   - **Tecla de mídia** (Play/Pause, próxima, anterior, parar, volume +/−, mudo);
   - **Digitar texto** (aceita quebra de linha → Enter);
   - **Mouse** (esquerdo, direito, meio, voltar, avançar, rolar ↑/↓);
@@ -72,7 +73,8 @@ Windows, em qualquer programa ou jogo.
   por 1 segundo passa para o próximo perfil, com notificação mostrando o nome.
 - **Modo mouse** (v0.8): ligado por perfil (ex.: um perfil "Área de trabalho"), os analógicos viram
   mouse — você escolhe qual analógico move o ponteiro e o outro rola a página (para cima/baixo e para
-  os lados); **A = clique esquerdo**, **B = clique direito** (segure para arrastar); velocidade do
+  os lados); **A = clique esquerdo**, **B = clique direito** (segure para arrastar), **apertar o
+  analógico de rolagem = clique do meio**; velocidade do
   ponteiro e da rolagem de 1 a 10. Funciona em todos os modos de conexão. **Atenção:** os jogos
   também recebem os analógicos e os botões A e B — use o modo mouse num perfil de área de trabalho e
   troque de perfil antes de jogar (sozinho pelo programa ou pela combinação do controle).
@@ -102,13 +104,29 @@ Baixe em [Releases](../../releases). Há duas formas, com as mesmas funções:
   `C:\Program Files\Ultimate BackBinds`, cria o atalho no menu Iniciar e aparece em
   "Aplicativos instalados" para desinstalar. Pede confirmação de administrador (UAC) **uma vez**, na
   instalação. Com ele, "Executar como administrador" + "Iniciar com o Windows" abre o app como
-  administrador **sem pedir confirmação** a cada logon. Atualizar é só rodar o instalador novo (ele
-  fecha o app aberto); desinstalar remove o início automático e mantém a sua configuração.
+  administrador **sem pedir confirmação** a cada logon. Atualizações: desde a 0.8.2 o app avisa
+  quando sai uma versão nova e instala com um clique em **Atualizar** (veja *Atualizações e
+  privacidade* abaixo); também dá para rodar o instalador novo (ele fecha o app aberto). Desinstalar
+  remove o início automático e mantém a sua configuração.
 - **Portátil** (`UltimateBackBinds-win-x64.zip`): um único `.exe`, roda de qualquer pasta, sem instalar.
   No modo administrador o Windows pede confirmação a cada início.
 
 O Windows pode mostrar "O Windows protegeu o computador" (SmartScreen), porque o app ainda não é
 assinado digitalmente: clique em **Mais informações → Executar assim mesmo**.
+
+### Atualizações e privacidade
+
+A procura por atualizações é o **único** acesso à rede do app. Uns 30 segundos depois de abrir e
+depois uma vez por dia, ele pergunta à API do GitHub qual é a última versão publicada deste
+repositório. Esse pedido não leva conta, cookie nem identificador, só o nome e a versão do app no
+User-Agent. Quando há versão nova, aparece uma notificação e um aviso na tela inicial. Nada é baixado
+até você clicar em **Atualizar**. Aí ele baixa o instalador da versão publicada aqui, confere o
+SHA-256 com o `SHA256SUMS.txt` da versão e o roda em modo silencioso. O Windows pede confirmação de
+administrador uma vez, a não ser que o app já esteja rodando como administrador. O instalador fecha o
+app e o abre de novo na versão nova. O GitHub vê o seu endereço IP, como em qualquer acesso à web. A cópia portátil só mostra o link da página da
+versão. Para desligar: **Configurações → Geral → Procurar atualizações automaticamente**; **Procurar
+agora** continua funcionando. O hash prova que o arquivo chegou inteiro, não quem o gerou: o app
+ainda não tem assinatura de código.
 
 ## Como usar
 
@@ -117,7 +135,8 @@ assinado digitalmente: clique em **Mais informações → Executar assim mesmo**
    **aperte o botão extra no controle** com a janela em foco. O editor abre à direita;
    **← Voltar** (ou **Esc**) volta para a tela inicial.
 3. Em **"O que fazer"**, escolha a ação. Para **atalho de teclado**, a gravação abre sozinha:
-   **aperte a combinação e solte** — ela é gravada ao soltar as teclas. Atalhos do Windows como
+   **segure as teclas juntas e solte** — ela é gravada quando você solta a primeira. Vale qualquer
+   combinação, não só Ctrl/Shift/Alt/Win mais uma tecla (ex.: **B + C**, **F11 + F12**). Atalhos do Windows como
    **Win**, **Win + Tab** e **Alt + Tab** são gravados sem disparar. **Esc** sempre cancela; para usar
    o próprio Esc no atalho, clique em **Usar Esc**. Não há contagem regressiva: o app espera você apertar.
 4. Escolha **como disparar** (uma vez / manter / repetir).

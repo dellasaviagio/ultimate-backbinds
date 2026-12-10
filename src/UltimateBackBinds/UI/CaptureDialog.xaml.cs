@@ -9,9 +9,10 @@ using UltimateBackBinds.UI.Localization;
 namespace UltimateBackBinds.UI;
 
 /// <summary>
-/// Waits for the user to press a key combination and returns it when the keys are released.
-/// A combination of only modifiers (e.g. just Shift) is accepted too. Esc always cancels;
-/// "Usar Esc" records Esc itself.
+/// Waits for the user to press a key combination and returns it when the keys are released. Any keys
+/// combine (B + C, F11 + F12, Ctrl + K + C); a combination of only modifiers (e.g. just Shift) is
+/// accepted too. Esc always cancels; "Usar Esc" records Esc itself. The rules live in
+/// <see cref="ShortcutRecorder"/>.
 ///
 /// While the dialog is focused, a low-level keyboard hook swallows the keys system-wide so shell
 /// shortcuts (Win, Win+Tab, Alt+Tab…) are recorded instead of executed. The hook is removed whenever
@@ -21,14 +22,12 @@ namespace UltimateBackBinds.UI;
 /// </summary>
 public partial class CaptureDialog : Window
 {
-    private const int VK_ESCAPE = 0x1B, VK_SNAPSHOT = 0x2C;
+    private const int VK_SNAPSHOT = 0x2C;
 
     private static volatile bool _isOpen;
 
-    private readonly SortedSet<int> _modifiers = new(Comparer<int>.Create((a, b) => Order(a).CompareTo(Order(b))));
+    private readonly ShortcutRecorder _recorder = new();
     private KeyboardCaptureHook? _hook;
-    private int? _mainKey;
-    private bool _anyPressed;
     private bool _finished;
     private bool _usingFallback;
 
@@ -92,9 +91,7 @@ public partial class CaptureDialog : Window
         _isOpen = false;
         _generation++;
         if (_finished) return;
-        _modifiers.Clear();
-        _mainKey = null;
-        _anyPressed = false;
+        _recorder.Clear();
         UpdateText();
     }
 
@@ -109,7 +106,7 @@ public partial class CaptureDialog : Window
         e.Handled = true;
         int vk = KeyInterop.VirtualKeyFromKey(RealKey(e));
         // Print Screen only ever arrives as KeyUp through WPF.
-        if (vk == VK_SNAPSHOT && _mainKey == null) OnKey(vk, true);
+        if (vk == VK_SNAPSHOT && !_recorder.Keys.Contains(vk)) OnKey(vk, true);
         OnKey(vk, false);
     }
 
@@ -123,51 +120,21 @@ public partial class CaptureDialog : Window
 
     // ------------------------------------------------------------------ recording
 
-    private static int Order(int vk) => vk switch
-    {
-        KeyNames.VK_CONTROL => 0,
-        KeyNames.VK_SHIFT => 1,
-        KeyNames.VK_MENU => 2,
-        KeyNames.VK_LWIN => 3,
-        _ => 9,
-    };
-
-    /// <summary>Folds left/right variants into the generic modifier codes used in the config.</summary>
-    private static int? ModifierVk(int vk) => vk switch
-    {
-        0x11 or 0xA2 or 0xA3 => KeyNames.VK_CONTROL,
-        0x10 or 0xA0 or 0xA1 => KeyNames.VK_SHIFT,
-        0x12 or 0xA4 or 0xA5 => KeyNames.VK_MENU,
-        0x5B or 0x5C => KeyNames.VK_LWIN,
-        _ => null,
-    };
-
     private void OnKey(int vk, bool down)
     {
-        if (_finished || vk == 0) return;
-
-        if (down)
+        if (_finished) return;
+        switch (_recorder.Key(vk, down))
         {
-            if (vk == VK_ESCAPE) { Finish(null); return; }
-            _anyPressed = true;
-            if (ModifierVk(vk) is int mod) _modifiers.Add(mod);
-            else _mainKey ??= vk;
-            UpdateText();
-            return;
+            case ShortcutRecorderResult.Changed: UpdateText(); break;
+            case ShortcutRecorderResult.Finished: Finish(_recorder.Keys.ToList()); break;
+            case ShortcutRecorderResult.Cancelled: Finish(null); break;
         }
-
-        // Record on the first release after something was pressed here.
-        if (!_anyPressed) return;
-        if (_mainKey != null || ModifierVk(vk) != null) Finish(CurrentKeys());
     }
-
-    private List<int> CurrentKeys() =>
-        _modifiers.Concat(_mainKey is int k ? new[] { k } : Array.Empty<int>()).ToList();
 
     private void UpdateText()
     {
-        var keys = CurrentKeys();
-        ComboText.Text = keys.Count == 0 ? "…" : KeyNames.Format(keys) + (_mainKey == null ? " + …" : "");
+        var keys = _recorder.Keys;
+        ComboText.Text = keys.Count == 0 ? "…" : KeyNames.Format(keys) + (_recorder.HasMainKey ? "" : " + …");
     }
 
     private void Finish(List<int>? keys)
@@ -184,5 +151,5 @@ public partial class CaptureDialog : Window
     private void CancelButton_Click(object sender, RoutedEventArgs e) => Finish(null);
 
     private void UseEscButton_Click(object sender, RoutedEventArgs e) =>
-        Finish(_modifiers.Append(VK_ESCAPE).ToList());
+        Finish(_recorder.WithEscape());
 }
